@@ -5,7 +5,7 @@ import {
 	postHref,
 	slugifyCategory,
 } from './blog';
-import { brand, contact, seo as seoDefaults, services } from '../content/site';
+import { brand, contact, seo as seoDefaults } from '../content/site';
 
 export function getSiteOrigin(site: URL | string | undefined): string {
 	const base = site ?? 'https://scalingsmb.com';
@@ -29,7 +29,7 @@ export function organizationJsonLd(site: URL | string | undefined) {
 		description: seoDefaults.description,
 		logo: {
 			'@type': 'ImageObject',
-			url: absoluteUrl('/favicon.ico', site),
+			url: absoluteUrl('/mark.svg', site),
 		},
 	};
 }
@@ -60,7 +60,7 @@ export function professionalServiceJsonLd(site: URL | string | undefined) {
 		email: contact.email,
 		telephone: contact.phoneTel,
 		areaServed: ['Macau', 'Hong Kong', 'Singapore', 'Asia-Pacific'],
-		serviceType: services.map((s) => s.title),
+		serviceType: 'Forward deployed engineering for AI agent infrastructure and workflow automation',
 		priceRange: '$$',
 	};
 }
@@ -95,7 +95,7 @@ export function blogPostingJsonLd(
 			name: brand.name,
 			logo: {
 				'@type': 'ImageObject',
-				url: absoluteUrl('/favicon.ico', site),
+				url: absoluteUrl('/mark.svg', site),
 			},
 		},
 	};

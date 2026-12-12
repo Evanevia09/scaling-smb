@@ -2,35 +2,584 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import Header from '../components/Header.astro';
-import Hero from '../components/landing/Hero.astro';
-import Story from '../components/landing/Story.astro';
-import Services from '../components/landing/Services.astro';
-import HowItWorks from '../components/landing/HowItWorks.astro';
-import Projects from '../components/landing/Projects.astro';
-import CtaBand from '../components/landing/CtaBand.astro';
-import Contact from '../components/landing/Contact.astro';
-import Footer from '../components/landing/Footer.astro';
 import { seo } from '../content/site';
-import {
-	organizationJsonLd,
-	professionalServiceJsonLd,
-	webSiteJsonLd,
-} from '../lib/seo';
+import { organizationJsonLd, professionalServiceJsonLd, webSiteJsonLd } from '../lib/seo';
+
+const platforms = ['ChatGPT', 'Grok Bot', 'DeepSeek Harness', 'Hermes Agent'];
+const chapters = [
+	{
+		label: 'The AGI era is here',
+		first: 'Still running',
+		second: 'your business',
+		accent: 'by hand?',
+		copy: 'We help businesses put AI agents to work by connecting the knowledge, data and tools they need to run daily operations.',
+		color: '#ff6427',
+	},
+	{
+		label: 'Your business data',
+		first: 'Bring your',
+		second: 'data',
+		accent: 'together.',
+		copy: 'We connect your existing apps and databases. For work you track by hand, we build simple apps that save each update to one shared database.',
+		color: '#ffc16a',
+	},
+	{
+		label: 'Access and permissions',
+		first: 'Give AI access',
+		second: 'to your',
+		accent: 'data.',
+		copy: 'We build APIs and MCP servers so your AI agent can find the latest information in your systems. You decide which records it can read and update.',
+		color: '#59b6ff',
+	},
+	{
+		label: 'Supported platforms',
+		first: 'Connect your',
+		second: 'AI',
+		accent: 'agent.',
+		copy: 'The connections we build work with ChatGPT, Grok Bot, Hermes Agent and DeepSeek Harness.',
+		color: '#bc91ff',
+	},
+	{
+		label: 'Connected tools',
+		first: 'Put your agent',
+		second: 'to',
+		accent: 'work.',
+		copy: 'We connect your agent to your tools and teach it how your team works. It can then read a request, check the facts and send a reply on its own.',
+		color: '#53e6c6',
+	},
+	{
+		label: 'Get started',
+		first: 'Ready',
+		second: 'to',
+		accent: 'scale?',
+		copy: 'Open “Talk to AI” and tell us what slows your team down. We’ll suggest one task an agent could take off your hands.',
+		color: '#ff6427',
+	},
+];
 ---
 
-<BaseLayout title={seo.title} description={seo.description} ogImage={seo.defaultOgImage} includeProcessTimeline>
+<BaseLayout title={seo.title} description={seo.description}>
 	<JsonLd
-		data={[organizationJsonLd(Astro.site), webSiteJsonLd(Astro.site), professionalServiceJsonLd(Astro.site)]}
+		data={[
+			organizationJsonLd(Astro.site),
+			webSiteJsonLd(Astro.site),
+			professionalServiceJsonLd(Astro.site),
+		]}
 	/>
 	<Header />
-	<main id="main" class="landing">
-		<Hero />
-		<Story />
-		<Services />
-		<HowItWorks />
-		<CtaBand />
-		<Projects />
-		<Contact />
+	<main id="main" style={`--chapters:${chapters.length}`}>
+		<div class="stage" id="hero">
+			<div class="visual">
+				<canvas aria-hidden="true"></canvas>
+				<img class="poster" src="/particles/scene-0.webp" width="1073" height="1150" alt="" />
+				<div class="layers" aria-hidden="true">
+					<span>Your AI agent</span>
+					<span>APIs &amp; MCP servers</span>
+					<span>Your apps &amp; data</span>
+				</div>
+				<div class="workflow" aria-hidden="true">
+					<span>Request received</span>
+					<span>Records checked</span>
+					<span>Reply written</span>
+					<span>Reply sent</span>
+				</div>
+				<div class="agents" aria-hidden="true">
+					{platforms.map((name) => <span>{name}</span>)}
+				</div>
+			</div>
+			<div class="copy">
+				{chapters.map(({ label, first, second, accent, copy, color }, index) => {
+					const Title = index === 0 ? 'h1' : 'h2';
+					return (
+						<section style={`--light:${color}`}>
+							<div class="label">{label}</div>
+							<Title>
+								{first}
+								<br />
+								{second}
+								{' '}{index === 0 && <br />}
+								<em>{accent}</em>
+							</Title>
+							<p>{copy}</p>
+						</section>
+					);
+				})}
+			</div>
+			<div class="lower">
+				<button type="button" id="explore">
+					<span class="circle">
+						<svg
+							width="19"
+							height="19"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-linejoin="round"
+							stroke-linecap="round"
+							stroke-width="1.5"
+							aria-hidden="true"
+						>
+							<path d="M12 3v17m-7-7 7 7 7-7" />
+						</svg>
+					</span>
+					<span class="hint">Scroll to explore</span>
+				</button>
+				<div class="progress" aria-hidden="true">
+					<span id="number">01</span>
+					<div class="track">
+						{chapters.map(() => (
+							<i></i>
+						))}
+					</div>
+					<span>{String(chapters.length).padStart(2, '0')}</span>
+				</div>
+			</div>
+		</div>
 	</main>
-	<Footer />
 </BaseLayout>
+
+<script>
+	import { animate } from '../scripts/particles';
+	const main = document.querySelector('main')!;
+	const stage = document.querySelector<HTMLElement>('.stage')!;
+	const scenes = [...stage.querySelectorAll<HTMLElement>('section')];
+	const markers = stage.querySelectorAll('.track i');
+	const layers = stage.querySelector<HTMLElement>('.layers')!;
+	const platforms = stage.querySelector<HTMLElement>('.agents')!;
+	const workflow = stage.querySelector<HTMLElement>('.workflow')!;
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+	const hint = document.querySelector<HTMLButtonElement>('#explore')!;
+	const number = document.querySelector('#number')!;
+	const last = scenes.length - 1;
+	let current = -1,
+		position = 0;
+	const distance = () => (main.offsetHeight - stage.offsetHeight) / last;
+	function update() {
+		const amount = Math.max(0, Math.min(last, scrollY / distance()));
+		const index = Math.round(amount);
+		if (index !== current) {
+			current = index;
+			stage.querySelector<HTMLImageElement>('.poster')!.src = '/particles/scene-' + index + '.webp';
+			stage.style.setProperty('--tone', scenes[index].style.getPropertyValue('--light'));
+			number.textContent = '0' + (index + 1);
+			markers.forEach((marker, i) => marker.classList.toggle('active', i === index));
+			hint.hidden = index === last;
+			stage.classList.toggle('closing', index === last);
+		}
+		// Hold the composition at either end of the scroll interval.
+		const t = Math.min(1, Math.max(0, ((amount % 1) - 0.08) / 0.84));
+		position = reduced.matches ? index : Math.floor(amount) + t * t * (3 - 2 * t);
+		// Bring in the labels only once the particles have formed the three layers.
+		layers.style.opacity = String(Math.max(0, 1 - Math.abs(2 - position) * 4));
+		workflow.style.opacity = String(Math.max(0, 1 - Math.abs(4 - position) * 4));
+		const logoOpacity = Math.max(0, 1 - Math.abs(3 - position) * 4);
+		platforms.style.opacity = String(logoOpacity);
+		scenes.forEach((scene, i) => {
+			const delta = i - position;
+			scene.style.opacity = String(Math.max(0, 1 - Math.abs(delta) * 2.12));
+			scene.style.transform = `translateY(${delta * 80}px)`;
+			scene.inert = index !== i;
+		});
+	}
+	hint.addEventListener('click', () =>
+		scrollTo({
+			top: Math.round((current + 1) * distance()),
+			behavior: reduced.matches ? 'instant' : 'smooth',
+		}),
+	);
+	// A single wheel step should advance the story. Longer gestures keep their
+	// native momentum and land on the closest chapter after the user pauses.
+	let idle: ReturnType<typeof setTimeout>;
+	let resting = Math.round(scrollY / distance());
+	function settle() {
+		const amount = scrollY / distance();
+		const delta = amount - resting;
+		const step = Math.abs(delta) > 0.08 && Math.abs(delta) < 0.5;
+		const target = step ? resting + Math.sign(delta) : current;
+		resting = Math.max(0, Math.min(last, target));
+		if (Math.abs(amount - resting) > 0.002) {
+			scrollTo({ top: Math.round(resting * distance()), behavior: 'smooth' });
+		}
+	}
+	window.addEventListener(
+		'scroll',
+		() => {
+			update();
+			clearTimeout(idle);
+			if (!reduced.matches) idle = setTimeout(settle, 320);
+			else resting = current;
+		},
+		{ passive: true },
+	);
+	window.addEventListener('resize', update);
+	reduced.addEventListener('change', update);
+	update();
+	animate(stage.querySelector('canvas')!, platforms, workflow, () => position, reduced).catch(() => {
+		/* Keep the still artwork visible. */
+	});
+</script>
+<style>
+	:global(html) {
+		background: #070708;
+		scroll-padding: 0;
+	}
+	:global(body) {
+		background: #070708;
+		color: #faf9f7;
+	}
+	main {
+		height: calc(100vh * var(--chapters));
+		height: calc(100svh * var(--chapters));
+	}
+	.stage {
+		--tone: #ff6427;
+		position: sticky;
+		top: 0;
+		height: 100vh;
+		height: 100dvh;
+		overflow: hidden;
+		display: grid;
+		align-items: center;
+		background:
+			radial-gradient(
+				ellipse at 78% 45%,
+				color-mix(in srgb, var(--tone) 9%, transparent),
+				transparent 42%
+			),
+			#070708;
+	}
+	.visual {
+		container-type: size;
+		position: absolute;
+		width: 65%;
+		height: 100%;
+		left: 41%;
+		mix-blend-mode: screen;
+		mask-image: linear-gradient(90deg, transparent, black 18%);
+	}
+	.visual > * {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+	canvas.ready + .poster {
+		display: none;
+	}
+	.layers {
+		/* Match the projection in particles.ts, including the fallback poster. */
+		--unit: min(17.4cqw, 14cqh);
+		pointer-events: none;
+		opacity: 0;
+	}
+	.layers span {
+		--level: 0;
+		--line: 0.4;
+		position: absolute;
+		top: calc(50% + var(--level) * var(--unit));
+		left: calc(50% + 1.09 * var(--unit));
+		right: 9vw;
+		transform: translateY(-50%);
+		color: #d8edff;
+		font: 500 clamp(12px, 1.08vw, 19px) / 1.38 var(--font-sans);
+		letter-spacing: -0.015em;
+		text-wrap: balance;
+	}
+	.layers span:first-child {
+		--level: -2.04;
+		--line: 0.95;
+	}
+	.layers span:last-child {
+		--level: 2.04;
+		--line: 0.77;
+	}
+	.layers span::before,
+	.layers span::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		right: calc(100% + 0.8em);
+		width: calc(var(--line) * var(--unit));
+		height: 1px;
+		background: linear-gradient(90deg, #8cdeff, #5faffa66);
+	}
+	.layers span::after {
+		right: calc(100% + 0.8em + var(--line) * var(--unit));
+		width: 5px;
+		height: 5px;
+		transform: translateY(-45%);
+		border-radius: 50%;
+		background: #c8f3ff;
+		box-shadow: 0 0 8px 2px #309dff;
+	}
+	.copy {
+		display: grid;
+		margin-left: 6.25vw;
+		width: 48%;
+		position: relative;
+	}
+	section {
+		grid-area: 1/1;
+		align-self: center;
+	}
+	section:not(:first-child) {
+		opacity: 0;
+	}
+	.label {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		text-transform: uppercase;
+		font: 500 clamp(11px, 0.89vw, 16px) var(--font-sans);
+		letter-spacing: 0.18em;
+		color: var(--light);
+	}
+	.label::before {
+		content: '';
+		height: 1px;
+		width: 38px;
+		background: currentColor;
+	}
+	h1,
+	h2 {
+		font-size: min(clamp(40px, 5.85vw, 128px), 11.5svh);
+		font-weight: 515;
+		line-height: 1.025;
+		letter-spacing: -0.063em;
+		margin: 0.37em 0 0.38em -0.05em;
+	}
+	em {
+		font-style: normal;
+		color: var(--light);
+	}
+	p {
+		max-width: min(24em, 42vw);
+		font-size: min(clamp(17px, 1.39vw, 26px), 3.5svh);
+		line-height: 1.57;
+		color: #b6b4b2;
+		letter-spacing: -0.019em;
+		text-wrap: pretty;
+		margin: 0;
+	}
+	.workflow {
+		--unit: min(17.4cqw, 14cqh);
+		pointer-events: none;
+		opacity: 0;
+	}
+	.workflow span {
+		position: absolute;
+		left: calc(50% + 0.73 * var(--unit));
+		width: min(1.76 * var(--unit), 22%);
+		transform: translateY(-50%);
+		color: #d3e1df;
+		font: 490 clamp(12px, 1.26vw, 22px)/1.3 var(--font-sans);
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+		transition: color 0.4s;
+	}
+	.workflow span.active {
+		color: #53e6c6;
+	}
+	.workflow span:nth-child(1) {
+		top: calc(50% - 2.04 * var(--unit));
+	}
+	.workflow span:nth-child(2) {
+		top: calc(50% - 0.68 * var(--unit));
+	}
+	.workflow span:nth-child(3) {
+		top: calc(50% + 0.68 * var(--unit));
+	}
+	.workflow span:nth-child(4) {
+		top: calc(50% + 2.04 * var(--unit));
+	}
+	.agents {
+		--unit: min(17.4cqw, 14cqh);
+		opacity: 0;
+		pointer-events: none;
+	}
+	.agents span {
+		position: absolute;
+		left: calc(50% + var(--x) * var(--unit));
+		top: calc(50% + (0.66 - var(--y)) * var(--unit));
+		transform: translateX(-50%);
+		color: #e5ddfc;
+		font: 500 clamp(12px, 1.08vw, 18px)/1.25 var(--font-sans);
+		letter-spacing: -0.025em;
+		text-shadow: 0 1px 5px black;
+		white-space: nowrap;
+	}
+	.lower {
+		position: absolute;
+		inset: auto 6.25% 6%;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+	#explore {
+		display: flex;
+		align-items: center;
+		gap: 15px;
+		cursor: pointer;
+		background: none;
+		color: #c8c7c5;
+		border: none;
+		padding: 0;
+		font: 460 clamp(13px, 1vw, 18px) var(--font-sans);
+		letter-spacing: -0.01em;
+	}
+	.circle {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border: 1px solid #ffffff4d;
+		border-radius: 50%;
+		transition: 0.25s;
+	}
+	#explore[hidden] {
+		visibility: hidden;
+	}
+	#explore:hover .circle {
+		color: #fff;
+		background: #ffffff22;
+		border-color: #fff;
+	}
+	.progress,
+	.track {
+		display: flex;
+		align-items: center;
+	}
+	.progress {
+		gap: 18px;
+		font: 500 13px var(--font-sans);
+		font-variant-numeric: tabular-nums;
+	}
+	.progress span:last-child {
+		color: #8b8886;
+	}
+	.track {
+		gap: 6px;
+	}
+	i {
+		width: clamp(25px, 3vw, 64px);
+		height: 2px;
+		background: #ffffff36;
+		transition: background 0.25s;
+	}
+	i.active {
+		background: var(--tone);
+	}
+	@media (max-aspect-ratio: 11/10) {
+		.stage {
+			align-items: start;
+			background:
+				radial-gradient(
+					ellipse at 55% 64%,
+					color-mix(in srgb, var(--tone) 9%, transparent),
+					transparent 50%
+				),
+				#070708;
+		}
+		.copy {
+			width: 88%;
+			margin: 0 auto;
+			top: 14svh;
+		}
+		section {
+			align-self: start;
+		}
+		h1,
+		h2 {
+			font-size: min(11.25vw, 7.2svh);
+			margin-top: 0.38em;
+		}
+		p {
+			font-size: clamp(15px, 1.92svh, 23px);
+			max-width: 33em;
+			line-height: 1.46;
+		}
+		.label {
+			font-size: clamp(10px, 1.3svh, 14px);
+			gap: 10px;
+		}
+		.visual {
+			inset: auto auto 3% 0;
+			height: 57%;
+			width: 100%;
+			mask-image: linear-gradient(transparent, black 13%, black 85%, transparent);
+		}
+		.workflow span {
+			width: 30%;
+			font-size: clamp(12px, 2.5vw, 16px);
+		}
+		.layers span {
+			right: 4vw;
+			font-size: clamp(12px, 2.5vw, 16px);
+		}
+		.lower {
+			bottom: 3%;
+		}
+		.track { gap: 4px; }
+		.progress {
+			gap: 10px;
+			font-size: 12px;
+		}
+		i {
+			width: 2vw;
+		}
+	}
+	@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 11/10) {
+		h1 { font-size: min(11.25vw, 6.2svh); }
+		.visual { height: 53%; }
+	}
+	@media (max-height: 680px) {
+		.agents span {
+			font-size: 11px;
+		}
+	}
+	@media (max-aspect-ratio: 11/10) and (max-height: 740px) {
+		.copy {
+			top: 12svh;
+		}
+		h1,
+		h2 {
+			font-size: min(11vw, 6.6svh);
+			margin-block: 0.26em;
+		}
+		p {
+			font-size: clamp(14px, 2svh, 16px);
+		}
+		.visual {
+			height: 51%;
+			bottom: 4.5%;
+		}
+		.circle {
+			width: 36px;
+			height: 36px;
+		}
+	}
+	@media (min-aspect-ratio: 11/10) and (max-height: 540px) {
+		.copy {
+			margin-top: 2vh;
+		}
+		h1,
+		h2 {
+			font-size: min(5.85vw, 10svh);
+			margin-block: 0.26em;
+		}
+		p {
+			font-size: clamp(13px, 3.5svh, 16px);
+			line-height: 1.4;
+		}
+		.lower {
+			bottom: 3%;
+		}
+		.circle {
+			width: 32px;
+			height: 32px;
+		}
+		.label {
+			font-size: 10px;
+		}
+	}
+</style>

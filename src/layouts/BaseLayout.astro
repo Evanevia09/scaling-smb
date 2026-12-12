@@ -17,14 +17,12 @@ type Props = {
 	prevUrl?: string;
 	nextUrl?: string;
 	noindex?: boolean;
-	/** Load the process-timeline scrollytelling chunk (home only). */
-	includeProcessTimeline?: boolean;
 };
 
 const {
 	title = seoDefaults.title,
 	description = seoDefaults.description,
-	ogImage = seoDefaults.defaultOgImage,
+	ogImage = '/particles/scene-0.webp',
 	ogType = 'website',
 	ogTitle,
 	articlePublishedTime,
@@ -32,7 +30,6 @@ const {
 	prevUrl,
 	nextUrl,
 	noindex = false,
-	includeProcessTimeline = false,
 } = Astro.props;
 const socialTitle = ogTitle ?? title;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -66,7 +63,7 @@ const ogImageAbsolute = ogImage
 			href={`${getSiteOrigin(Astro.site)}/rss.xml`}
 		/>
 		<meta property="og:type" content={ogType} />
-		<meta property="og:site_name" content="Scaling SMB" />
+		<meta property="og:site_name" content={brand.name} />
 		<meta property="og:title" content={socialTitle} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={ogUrl} />
@@ -81,8 +78,8 @@ const ogImageAbsolute = ogImage
 			<>
 				<meta property="og:image" content={ogImageAbsolute} />
 				<meta property="og:image:secure_url" content={ogImageAbsolute} />
-				<meta property="og:image:width" content="1200" />
-				<meta property="og:image:height" content="630" />
+				<meta property="og:image:width" content={ogImage === '/particles/scene-0.webp' ? '1073' : '1200'} />
+				<meta property="og:image:height" content={ogImage === '/particles/scene-0.webp' ? '1150' : '630'} />
 				<meta property="og:image:alt" content={title} />
 			</>
 		)}
@@ -90,7 +87,8 @@ const ogImageAbsolute = ogImage
 		<meta name="twitter:title" content={socialTitle} />
 		<meta name="twitter:description" content={description} />
 		{ogImageAbsolute && <meta name="twitter:image" content={ogImageAbsolute} />}
-		<link rel="icon" href="/favicon.ico" sizes="any" />
+		<link rel="author" href="/particles/credits.txt" />
+		<link rel="icon" href="/mark.svg" sizes="any" />
 	</head>
 	<body>
 		<!-- Google tag (gtag.js) — same IDs/events; library loads after window.load -->
@@ -112,19 +110,7 @@ const ogImageAbsolute = ogImage
 		</div>
 		<script>
 			import { initReveal } from '../scripts/reveal';
-			import { initSectionNav } from '../scripts/section-nav';
-			import { initSiteHeader } from '../scripts/site-header';
-			import { initSiteHeaderScroll } from '../scripts/site-header-scroll';
 			initReveal();
-			initSectionNav();
-			initSiteHeader();
-			initSiteHeaderScroll();
 		</script>
-		{includeProcessTimeline && (
-			<script>
-				import { initProcessTimeline } from '../scripts/process-timeline';
-				initProcessTimeline();
-			</script>
-		)}
 	</body>
 </html>

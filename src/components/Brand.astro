@@ -1,0 +1,25 @@
+---
+import { brand } from '../content/site';
+---
+
+<a href={Astro.url.pathname === '/' ? '#main' : '/'} class="brand" aria-label={brand.name + ' home'}>
+	<img src="/mark.svg" width="42" height="32" alt="" />
+	{brand.name}
+</a>
+<style>
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35em;
+		color: inherit;
+		font-size: clamp(21px, 1.76vw, 29px);
+		font-weight: 680;
+		letter-spacing: -0.063em;
+		line-height: 1;
+		text-decoration: none;
+	}
+	img {
+		width: 1.5em;
+		margin-top: -0.12em;
+	}
+</style>

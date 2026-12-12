@@ -87,6 +87,7 @@ export default function ConsultationScheduler({
 	const [service, setService] = useState(serviceOptions[0] ?? '');
 	const [message, setMessage] = useState('');
 	const [submitted, setSubmitted] = useState(false);
+	const [emailDraft, setEmailDraft] = useState('');
 	const [formError, setFormError] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 
@@ -235,9 +236,11 @@ export default function ConsultationScheduler({
 		if (bookingApi.ready) {
 			setSubmitting(true);
 			try {
-				await bookingApi.createBooking(payload);
-				setSubmitted(true);
-				return;
+				const response = await bookingApi.createBooking(payload);
+				if (!response.needsEmailHandoff) {
+					setSubmitted(true);
+					return;
+				}
 			} catch (err) {
 				const msg = err instanceof Error ? err.message : 'Could not submit booking';
 				setFormError(msg);
@@ -264,7 +267,7 @@ export default function ConsultationScheduler({
 				.join('\n'),
 		);
 
-		window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`;
+		setEmailDraft(`mailto:${contactEmail}?subject=${subject}&body=${body}`);
 		setSubmitted(true);
 	}
 
@@ -314,19 +317,20 @@ export default function ConsultationScheduler({
 				<div className={styles.calendarPane}>
 					{submitted ? (
 						<div className={styles.success} role="status">
-							<div className={styles.successIcon} aria-hidden="true">
+							{!emailDraft && <div className={styles.successIcon} aria-hidden="true">
 								<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 									<circle cx="12" cy="12" r="10" />
 									<path d="M8 12.5l2.5 2.5L16 9" strokeLinecap="round" strokeLinejoin="round" />
 								</svg>
-							</div>
-							<h3 className={styles.successTitle}>{success.title}</h3>
-							<p className={styles.successText}>{success.message}</p>
+							</div>}
+							<h3 className={styles.successTitle}>{emailDraft ? 'Send your email to finish' : success.title}</h3>
+							<p className={styles.successText}>{emailDraft ? `Open the draft and send it to request your call. You can also email ${contactEmail} with the details below.` : success.message}</p>
 							<p className={styles.successBooking}>
 								<strong>{formattedDate}</strong>
 								<br />
 								{selectedTime} · {timezoneLabel}
 							</p>
+							{emailDraft && <a className="pill dark" href={emailDraft}>Open email draft</a>}
 						</div>
 					) : (
 						<>

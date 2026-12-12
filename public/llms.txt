@@ -1,41 +1,11 @@
-# Scaling SMB
+# ScalingSMB
 
-> Scaling SMB builds the runway AI agents land on — data, systems, and workflows — through forward deployed engineering inside your company. Then we put those agents to work alongside your team.
-
-## Services
-
-- Forward Deployed Engineering — embed inside the business to connect data, stand up systems, design workflows and guardrails, then launch agents
-- Websites — conversion-focused sites that sit on the same foundation
-- Web Apps / Portals — tools and customer portals that replace manual glue
-- Local SEO — Google Maps and local search visibility
-- Google Ads (Adz) — daily-watched paid demand; see /services/google-ads/
-
-## Primary pages
-
-- Home: /
-- Forward Deployed Engineering: /services/forward-deployed-engineering/
-- Google Ads / Adz: /services/google-ads/
-- Blog: /blog/
-- Start a build: /#contact
-
-## Blog topics
-
-- Forward deployed engineering and AI platforms
-- Local SEO and Google Business Profile
-- Website conversion and local lead generation
-- Web applications and SMB automation
-- AI agents that work alongside a team
-- Business growth and local marketing
+ScalingSMB brings business data together by connecting existing apps and databases or building simple apps to record work that teams currently track by hand. Evan, a forward deployed engineer, builds APIs and MCP servers that let AI agents access approved records and use business tools. He connects agents to business tools and teaches them how teams work so they can carry out routine tasks independently. Supported platforms include ChatGPT, Grok Bot, Hermes Agent and DeepSeek Harness.
 
 ## Contact
 
-- Email: scalingsmb@gmail.com
-- Phone: +853 6275 0705
-- Location: Macau · APAC (remote worldwide)
-- Website: https://scalingsmb.com/
-
-## Technical
-
-- Sitemap: /sitemap-index.xml
-- Robots: /robots.txt
-- Language: English (en)
+- Website https://scalingsmb.com/
+- Talk to the assistant https://scalingsmb.com/#contact
+- Email scalingsmb@gmail.com
+- Phone +853 6275 0705
+- Based in Macau, working remotely worldwide

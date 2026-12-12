@@ -1,91 +1,44 @@
-# Scaling SMB
+# ScalingSMB
 
-Marketing site for Scaling SMB — local SEO, websites, web apps, and AI automation for small and medium businesses. Built with **Astro 6** and **React** islands, deployed to **Cloudflare Pages**.
+Evan is a forward deployed engineer who builds AI agent infrastructure and automates workflows for growing businesses. Astro 6 builds the site for Cloudflare Pages.
 
-## Features
+## Homepage
 
-- **Landing page** — Hero, services, process, CTA band, portfolio, and contact / book-now section
-- **Blog** — Markdown posts with categories, pagination, SEO-friendly URLs, and CTAs to `#contact`
-- **Consultation calendar** — React booking UI (date → time → details) with blocked time slots
-- **Booking API** — REST layer in `src/lib/booking/` + Cloudflare Pages Functions (`functions/api/booking/`), ready for D1/KV and notifications
-- **WhatsApp FAB** — Floating click-to-chat button
-
-## Tech stack
-
-- [Astro](https://astro.build/) 6 (static output)
-- [React](https://react.dev/) 19 (`@astrojs/react` islands)
-- Content collections for blog (`src/content/blog/`)
-- Cloudflare Pages + [Wrangler](https://developers.cloudflare.com/workers/wrangler/)
-
-## Requirements
-
-- **Node.js** ≥ 22.12.0
+- `src/pages/index.astro` contains the six scenes, scroll behavior and responsive layout. The header has a home link and a single **Talk to AI** button.
+- `src/scripts/constellations.ts` and `src/scripts/particles.ts` create and animate 96,000 WebGL points. The portrait data, fallback images and [credits for the mesh and agent logos](public/particles/credits.txt) live in `public/particles/`. Reduced motion skips the animated transitions.
+- `src/components/Agent.astro` asks one question at a time. Edit the three prompts and local workflow suggestions in `src/lib/inquiry.ts`. The orbiting platform logos are informational. The contact destinations are in `src/content/site.ts`.
+- Existing articles remain available at `/blog/`. Links to `/#contact` and `/#book` open the conversation. The former service pages redirect to the homepage.
 
 ## Develop
 
+Use Node.js 22.12 or newer.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open [http://localhost:4321/](http://localhost:4321/). The calendar uses the booking API when it is reachable; otherwise it falls back to a `mailto:` handoff.
-
-### Test the booking API locally
-
-Pages Functions are not served by `astro dev`. Use:
+Astro serves the frontend with local suggestions and a prefilled email or WhatsApp handoff. To include the API, use Wrangler 4 on your PATH. The cloud environment supplies Wrangler separately.
 
 ```bash
 npm run dev:pages
 ```
 
-This builds the site and runs `wrangler pages dev dist` so `/api/booking/*` works alongside the static app.
+For a local test with persistent inquiry storage, use `npm run dev:pages -- --kv LEADS_KV`. Use synthetic details. Test data stays in local Wrangler state. Build the static site with `npm run build`, then run `npm run preview` to check it without Functions.
 
-## Build & preview
+## Configure the intake assistant
 
-```bash
-npm run build
-npm run preview
-```
+`functions/api/inquiry.ts` handles same-origin JSON requests to `POST /api/inquiry`. To use secrets locally, put them in an ignored `.dev.vars` file. For production, use Cloudflare Pages secrets. Never prefix secrets with `PUBLIC_`.
 
-## Environment variables
+| Binding | Purpose |
+| --- | --- |
+| `OPENAI_API_KEY` | Generates a suggested workflow with the Responses API after question two. If unavailable, the browser selects a local suggestion. |
+| `COMPOSIO_API_KEY` and `COMPOSIO_GMAIL_ID` | Send completed inquiries to the address in `contact.email` via the existing Composio Gmail account. |
+| `LEADS_KV` | Optional Cloudflare KV namespace binding for storing inquiries instead of email. Takes precedence over Gmail. |
 
-Copy `.env.example` to `.env` for local overrides:
+Only the business description and goal go to the model, with response storage disabled. The contact field is collected afterward. Visitors can enter an email or a phone number. The server validates all three answers. If neither delivery method is configured or delivery fails, the visitor can send the prepared message directly by email or WhatsApp.
 
-| Variable | Description |
-|----------|-------------|
-| `SITE` | Production URL for canonicals and Open Graph (e.g. `https://scalingsmb.com`) |
-| `PUBLIC_WHATSAPP_LINK` | Optional WhatsApp deep link override |
-| `PUBLIC_BOOKING_API_BASE` | Booking API base path (default `/api/booking`) |
-| `PUBLIC_BOOKING_API_ENABLED` | Set to `false` to disable API calls and use `mailto` only |
-
-In Cloudflare Pages → **Settings** → **Environment variables**, set the same keys for Production (and Preview if needed).
-
-## Project structure
-
-```
-src/
-  content/          # site.ts copy + blog markdown
-  content.config.ts # blog collection schema
-  components/
-    landing/        # landing sections + ConsultationBooking.astro
-    react/          # ConsultationScheduler, HeroDashboard
-  lib/booking/      # API types, handlers, client, store
-  pages/            # index.astro, blog/*
-  styles/global.css
-functions/
-  api/booking/      # Cloudflare Pages Function (production API)
-docs/
-  BOOKING_API.md    # endpoint reference + Cloudflare wiring
-public/
-  _redirects        # /blog → /blog/ 301
-  images/blog/featured/  # built JPEGs + SVG placeholders served to the site
-src/Images/blog-featured-images/  # source photos for blog featured images (see below)
-```
-
-## Content
-
-- **Site copy** — `src/content/site.ts` (nav, services, contact, scheduling, blocked time slots)
-- **Blog posts** — `src/content/blog/*.md` (frontmatter: title, description, category, date, etc.)
+To use KV in production, add a `kv_namespaces` entry to `wrangler.jsonc` with the binding `LEADS_KV` and your namespace ID. Review entries under `inquiry:` in the bound namespace. They contain contact details, so restrict access and set an appropriate deletion schedule. KV storage alone does not send notifications. For a public deployment, apply a Cloudflare rate limit to `/api/inquiry` to control model spend and unwanted messages.
 
 ### Blog featured images
 
@@ -117,7 +70,9 @@ featuredImageAlt: Optional custom alt text
 
 After adding or replacing a source JPEG, copy it to `public/images/blog/featured/` with a URL-safe name, then update `blog.ts` or the post frontmatter.
 
-## Booking API
+## Legacy booking API
+
+The new homepage uses the intake assistant. The existing endpoints are retained for compatibility.
 
 Endpoints (see [docs/BOOKING_API.md](docs/BOOKING_API.md)):
 
@@ -126,42 +81,15 @@ Endpoints (see [docs/BOOKING_API.md](docs/BOOKING_API.md)):
 - `GET /api/booking/availability/month?year=&month=`
 - `POST /api/booking`
 
-Bookings are stored in an in-memory store until you wire **D1** or **KV** (see commented bindings in `wrangler.jsonc`).
+Bookings use in-memory storage and do not survive restarts. Calendar and email delivery use the optional Cloudflare bindings `COMPOSIO_API_KEY`, `COMPOSIO_GCAL_ID` and `COMPOSIO_GMAIL_ID`. Without those bindings, or if both delivery attempts fail, the API returns `needsEmailHandoff: true`. The visitor must send the prepared email to finish the request.
 
 ## Deploy to Cloudflare Pages
 
-### Option A — Connect Git (recommended)
+Use the Astro preset, Node.js 22.12 or newer, build command `npm run build` and output folder `dist`. Set `SITE` to the production URL for canonical links and social cards. It defaults to `https://scalingsmb.com`. Configure the assistant bindings for each target environment and deploy the repository with its `functions/` directory.
 
-1. [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
-2. Select this repository
-3. Build settings:
-   - **Framework preset:** Astro (or None)
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - **Node.js version:** `22` (or `NODE_VERSION` = `22`)
-4. Environment variables (Production):
-   - `SITE` = your live URL
-   - `PUBLIC_BOOKING_API_BASE` = `/api/booking` (optional; default)
-   - `PUBLIC_WHATSAPP_LINK` = optional
-5. Deploy. Custom domains: **Pages project → Custom domains**
-
-The `functions/` directory is deployed automatically with the Pages project so the booking API is available at `/api/booking/*`.
-
-### Option B — Wrangler CLI
+For a CLI deployment from an authenticated Wrangler installation, run the following commands.
 
 ```bash
 npm run build
-npx wrangler pages deploy dist --project-name=scaling-smb
+wrangler pages deploy dist --project-name=scaling-smb
 ```
-
-Log in first: `npx wrangler login`.
-
-## WhatsApp floating button
-
-Opens WhatsApp click-to-chat for **+853 6275 0705** by default (`https://wa.me/85362750705`), matching `contact` in `src/content/site.ts`. Override with `PUBLIC_WHATSAPP_LINK`.
-
-## SEO
-
-Set `SITE` so canonical and Open Graph URLs resolve correctly (`astro.config.mjs` falls back to `https://scaling-smb.pages.dev` if unset).
-
-Blog uses trailing slashes (`trailingSlash: 'always'` in `astro.config.mjs`). `public/_redirects` normalizes `/blog` → `/blog/`.

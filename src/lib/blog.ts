@@ -3,8 +3,8 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type BlogPost = CollectionEntry<'blog'>;
 
 export const LANDING_CTA = {
-	headline: 'Ready to build the runway AI can land on?',
-	button: 'Start a build',
+	headline: 'What could AI take off your plate?',
+	button: 'Talk to AI',
 	href: '/#contact',
 } as const;
 
@@ -106,16 +106,16 @@ export function blogListPageHref(page: number): string {
 	return page <= 1 ? '/blog/' : `/blog/page/${page}/`;
 }
 
-/** Category default featured images (SVG in public/images/blog/featured/). */
 const CATEGORY_FEATURED_IMAGES: Record<string, string> = {
-	'Local SEO': '/images/blog/featured/local-seo.svg',
-	Website: '/images/blog/featured/website.svg',
-	'Web Application': '/images/blog/featured/web-application.svg',
-	'AI Employees': '/images/blog/featured/ai-employees.svg',
-	'Business Growth': '/images/blog/featured/business-growth.svg',
+	'Local SEO': '/images/blog/featured/local-seo-hong-kong-night.jpeg',
+	'Google Ads': '/images/google-ads-hero.jpg',
+	Website: '/images/blog/featured/software-development.jpeg',
+	'Web Application': '/images/blog/featured/software-development.jpeg',
+	'AI Employees': '/images/blog/featured/ai-employees.jpeg',
+	'The AI Agency': '/images/blog/featured/ai-employees.jpeg',
 };
 
-const DEFAULT_FEATURED_IMAGE = '/images/blog/featured/default.svg';
+const DEFAULT_FEATURED_IMAGE = '/images/blog/featured/business-growth.jpeg';
 
 export function getFeaturedImageSrc(post: BlogPost): string {
 	return post.data.featuredImage ?? CATEGORY_FEATURED_IMAGES[post.data.category] ?? DEFAULT_FEATURED_IMAGE;

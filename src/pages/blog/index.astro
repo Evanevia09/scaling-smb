@@ -10,7 +10,7 @@ import { absoluteUrl, collectionPageJsonLd } from '../../lib/seo';
 const posts = await getPublishedPosts();
 const totalPages = Math.max(1, Math.ceil(posts.length / BLOG_LIST_PAGE_SIZE));
 const { items } = paginate(posts, 1, BLOG_LIST_PAGE_SIZE);
-const title = `${blogIndex.title} | Scaling SMB`;
+const title = `${blogIndex.title} | ScalingSMB`;
 const description = blogIndex.description;
 const nextUrl = totalPages > 1 ? absoluteUrl('/blog/page/2/', Astro.site) : undefined;
 ---

@@ -27,7 +27,7 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const posts = await getPublishedPosts();
 const { title, description, pubDate, updatedDate, category, readTime } = entry.data;
-const pageTitle = `${title} | Scaling SMB`;
+const pageTitle = `${title} | ScalingSMB`;
 const canonicalUrl = getPostCanonicalUrl(entry.id, Astro.site);
 const ogImage = getFeaturedImageOgUrl(entry, Astro.site);
 ---

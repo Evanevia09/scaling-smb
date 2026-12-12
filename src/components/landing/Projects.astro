@@ -1,5 +1,6 @@
 ---
-import { projectsSection, projects, adzProduct } from '../../content/site';
+import { Image } from 'astro:assets';
+import { projects } from '../../content/site';
 import islandJunksImg from '../../Images/portfolio images/island-junks.jpeg';
 import transpolinkImg from '../../Images/portfolio images/transpolink.jpeg';
 import lofHotelImg from '../../Images/portfolio images/lof-hotel.jpeg';
@@ -12,73 +13,149 @@ const projectImages: Record<(typeof projects)[number]['id'], ImageMetadata> = {
 	'lof-hotel': lofHotelImg,
 	whatsorders: whatsordersImg,
 };
-
-const [featured, ...rest] = projects;
 ---
 
-<section class="landing-section landing-projects" id="projects" aria-labelledby="projects-title">
-	<div class="landing-wrap">
-		<header class="landing-head landing-head--center" data-reveal>
-			<p class="eyebrow">{projectsSection.eyebrow}</p>
-			<h2 id="projects-title" class="landing-head__title">{projectsSection.title}</h2>
-			<p class="landing-head__lede">{projectsSection.lede}</p>
-		</header>
-
-		<div class="projects-layout">
-			<article class="project-card project-card--lead" data-reveal>
-				<div class="project-card__media">
-					<img
-						src={projectImages[featured.id].src}
-						alt={`${featured.name} website preview`}
-						loading="lazy"
-						decoding="async"
+<section class="frame section-pad" id="projects" aria-labelledby="projects-title">
+	<p class="kicker">Our work</p>
+	<h2 class="display" id="projects-title">
+		Built for growing businesses.
+	</h2>
+	<div class="showcase">
+		{projects.map((project, index) => (
+			<details name="showcase" open={index === 0}>
+				<summary>
+					{project.name}
+					<svg
+						width="26"
+						height="26"
+						viewBox="0 0 24 24"
+						stroke="currentColor"
+						stroke-width="1.6"
+						fill="none"
+						aria-hidden="true"
+					>
+						<path d="M3 12h18m-8-8 8 8-8 8" />
+					</svg>
+				</summary>
+				<div>
+					<p class="type">{project.service}</p>
+					<p>{project.description}</p>
+					<Image
+						src={projectImages[project.id]}
+						alt={project.name + ' website preview'}
+						widths={[480, 800, 1200]}
+						sizes="(max-width: 760px) 90vw, 46vw"
+						format="webp"
 					/>
 				</div>
-				<div class="project-card__body">
-					<p class="project-card__service">{featured.service}</p>
-					<h3 class="project-card__name">{featured.name}</h3>
-					<p class="project-card__industry">{featured.industry}</p>
-					<p class="project-card__desc">{featured.description}</p>
-					{featured.quote && (
-						<blockquote class="project-card__quote">
-							<p>{featured.quote}</p>
-						</blockquote>
-					)}
-				</div>
-			</article>
-
-			<div class="projects-layout__grid">
-				{
-					rest.map((project) => (
-						<article class="project-card" data-reveal>
-							<div class="project-card__media">
-								<img
-									src={projectImages[project.id].src}
-									alt={`${project.name} website preview`}
-									loading="lazy"
-									decoding="async"
-								/>
-							</div>
-							<div class="project-card__body">
-								<p class="project-card__service">{project.service}</p>
-								<h3 class="project-card__name">{project.name}</h3>
-								<p class="project-card__industry">{project.industry}</p>
-								<p class="project-card__desc">{project.description}</p>
-							</div>
-						</article>
-					))
-				}
-			</div>
-		</div>
-
-		<a class="adz-product" href={adzProduct.href} data-reveal>
-			<p class="adz-product__eyebrow">{adzProduct.eyebrow}</p>
-			<h3 class="adz-product__title">{adzProduct.title}</h3>
-			<p class="adz-product__desc">{adzProduct.description}</p>
-			<span class="adz-product__cta">
-				{adzProduct.cta}
-				<span aria-hidden="true"> →</span>
-			</span>
-		</a>
+			</details>
+		))}
 	</div>
 </section>
+<script>
+	// Keep one project visible so the image area is never empty.
+	const projects = document.querySelectorAll<HTMLDetailsElement>('details[name=showcase]');
+	projects.forEach((project) => {
+		project.querySelector('summary')?.addEventListener('click', (event) => {
+			if (project.open) event.preventDefault();
+			else {
+				projects.forEach((other) => {
+					other.open = false;
+				});
+				if (matchMedia('(max-width: 760px)').matches) {
+					requestAnimationFrame(() => project.scrollIntoView({ block: 'start' }));
+				}
+			}
+		});
+	});
+</script>
+<style>
+	.showcase {
+		position: relative;
+		margin-top: clamp(38px, 4vw, 80px);
+		min-height: min(36vw, 660px);
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+	details {
+		width: 43%;
+		border-bottom: 1px solid var(--border);
+	}
+	details:first-child {
+		border-top: 1px solid var(--border);
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		font-weight: 530;
+		cursor: pointer;
+		letter-spacing: -0.046em;
+		font-size: clamp(22px, 2.2vw, 42px);
+		line-height: 1.2;
+		padding: 0.8em 0;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	svg {
+		color: #888;
+		transform: rotate(-45deg);
+		transition: 0.2s;
+	}
+	[open] svg,
+	summary:hover svg {
+		color: var(--orange);
+		transform: none;
+	}
+	[open] summary {
+		padding-bottom: 0.36em;
+		cursor: default;
+	}
+	p {
+		color: var(--text-muted);
+		font-size: clamp(16px, 1.14vw, 20px);
+		line-height: 1.55;
+		margin: 0 0 1.8em;
+		letter-spacing: -0.01em;
+	}
+	.type {
+		color: var(--accent);
+		margin: 0 0 1.1em;
+		font-weight: 550;
+		font-size: clamp(14px, 1vw, 18px);
+	}
+	img {
+		position: absolute;
+		width: 53%;
+		right: 0;
+		top: 50%;
+		transform: translateY(-50%);
+		border-radius: 18px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		[open] div {
+			animation: unveil 0.46s;
+		}
+		@keyframes unveil {
+			from {
+				opacity: 0.15;
+			}
+		}
+	}
+	@media (max-width: 760px) {
+		details {
+			width: 100%;
+		}
+		img {
+			width: 100%;
+			position: static;
+			transform: none;
+			margin-bottom: 24px;
+		}
+		summary {
+			font-size: 26px;
+		}
+	}
+</style>

@@ -1,28 +1,211 @@
 ---
+import { Image } from 'astro:assets';
+import summit from '../../Images/summit.png';
 import { hero } from '../../content/site';
-import HeroDashboard from './HeroDashboard.astro';
+import Arrow from '../Arrow.astro';
+import Demo from './Demo.astro';
+
+// Wordmarks from the SVG Logos collection, by Gil Barbara (CC0).
+const tools = ['OpenAI', 'Claude', 'n8n', 'Google', 'HubSpot', 'Slack'];
 ---
 
-<section class="landing-hero" id="hero" aria-labelledby="hero-title">
-	<div class="landing-hero__inner">
-		<div class="landing-hero__grid">
-			<div class="landing-hero__copy">
-				<p class="landing-hero__tagline hero-anim">{hero.tagline}</p>
-				<h1 id="hero-title" class="landing-hero__title hero-anim">{hero.headline}</h1>
-				<p class="landing-hero__lede hero-anim">{hero.subheadline}</p>
-				<div class="landing-hero__actions hero-anim">
-					<a class="btn btn--primary" href={hero.ctaPrimaryHref}>{hero.ctaPrimary}</a>
-					<a class="btn btn--ghost" href={hero.ctaSecondaryHref}>
-						{hero.ctaSecondary}
-						<span aria-hidden="true"> →</span>
-					</a>
-				</div>
-			</div>
-			<div class="landing-hero__dashboard hero-anim">
-				<div class="landing-hero__dashboard-inner">
-					<HeroDashboard />
-				</div>
-			</div>
+<section id="hero" aria-labelledby="hero-title">
+	<Image
+		src={summit}
+		class="summit"
+		alt=""
+		loading="eager"
+		fetchpriority="high"
+		widths={[960, 1440, 1920]}
+		sizes="(max-width: 760px) 205vw, 100vw"
+		format="webp"
+		quality={90}
+	/>
+	<div class="frame">
+		<p class="kicker">{hero.tagline}</p>
+		<h1 id="hero-title">
+			Scale your
+			<br />
+			business with <span>AI.</span>
+		</h1>
+		<p class="intro">{hero.subheadline}</p>
+		<div class="actions">
+			<a class="pill orange" href="#contact">
+				{hero.ctaPrimary}
+				<Arrow />
+			</a>
+			<button type="button" class="pill watch" aria-haspopup="dialog" aria-controls="demo">
+				<svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
+					<circle cx="10" cy="10" r="8.9" stroke="currentColor" stroke-width="1.5" />
+					<path fill="currentColor" d="M8 5.9v8.2l6-4.1z" />
+				</svg>
+				{hero.ctaSecondary}
+			</button>
 		</div>
 	</div>
 </section>
+<Demo />
+<div class="stack">
+	<div class="frame">
+		<p>Tools we work with</p>
+		{tools.map((name) => (
+			<img src={`/images/tools/${name.toLowerCase()}.svg`} alt={name} width="114" height="34" />
+		))}
+	</div>
+</div>
+<style>
+	#hero {
+		isolation: isolate;
+		position: relative;
+		display: flex;
+		align-items: center;
+		min-height: max(640px, 53vw);
+		background: linear-gradient(105deg, #efeff0, #e6e5e6);
+		overflow: hidden;
+	}
+	.summit {
+		position: absolute;
+		z-index: -1;
+		width: 100%;
+		height: auto;
+		bottom: 0;
+		mask-image: linear-gradient(transparent, black 10%);
+	}
+	.frame {
+		padding-block: calc(var(--header-height) + 44px) 9vw;
+	}
+	h1 {
+		font-size: clamp(54px, 6.65vw, 124px);
+		font-weight: 560;
+		line-height: 1.015;
+		letter-spacing: -0.07em;
+		margin: 0.25em 0 0.29em -0.052em;
+	}
+	h1 span {
+		color: var(--orange);
+	}
+	.intro {
+		margin: 0;
+		max-width: 26em;
+		font-size: clamp(17px, 1.41vw, 25px);
+		font-weight: 425;
+		letter-spacing: -0.025em;
+		line-height: 1.52;
+		color: #454546;
+	}
+	.actions {
+		display: flex;
+		gap: 14px;
+		margin-top: clamp(26px, 2.45vw, 48px);
+	}
+	.watch {
+		background: #ffffff26;
+		border: 1px solid #16161645;
+		gap: 0.7em;
+	}
+	.watch:hover {
+		background: white;
+		border-color: #fff;
+	}
+	.stack {
+		border-bottom: 1px solid var(--border);
+	}
+	.stack .frame {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-block: clamp(38px, 3.65vw, 72px);
+	}
+	.stack p {
+		font-size: clamp(14px, 1.06vw, 17px);
+		color: #5b5b5b;
+		letter-spacing: -0.025em;
+		margin: 0;
+	}
+	.stack img {
+		width: min(8.4vw, 148px);
+		height: auto;
+		filter: brightness(0);
+		opacity: 0.82;
+	}
+	.stack img[alt='Google'],
+	.stack img[alt='n8n'] {
+		width: min(7vw, 120px);
+	}
+	@media (max-width: 1060px) {
+		.intro {
+			max-width: 47vw;
+		}
+		#hero {
+			min-height: 600px;
+		}
+		.stack img {
+			width: 9vw;
+		}
+	}
+	@media (max-width: 760px) {
+		#hero {
+			min-height: 0;
+			align-items: start;
+		}
+		.summit {
+			width: 195%;
+			max-width: none;
+			right: -4%;
+			mask-image: linear-gradient(transparent, black 10%);
+		}
+		.frame {
+			padding: calc(var(--header-height) + 11vw) 0 82vw;
+		}
+		h1 {
+			font-size: 11.4vw;
+			margin-block: 0.38em 0.48em;
+		}
+		.intro {
+			max-width: 29em;
+			font-size: clamp(16px, 3.9vw, 20px);
+		}
+		.actions {
+			gap: 9px;
+		}
+		.pill {
+			padding: 0 1.25em;
+			font-size: clamp(12px, 3.37vw, 16px);
+			gap: 0.55em;
+			min-height: 48px;
+		}
+		.stack .frame {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			justify-items: center;
+			gap: 26px 6vw;
+			padding-block: 32px;
+		}
+		.stack p {
+			grid-column: 1/-1;
+		}
+		.stack img {
+			width: min(22vw, 120px);
+		}
+		.stack img[alt='Google'],
+		.stack img[alt='n8n'] {
+			width: min(18vw, 102px);
+		}
+	}
+	@media (max-width: 380px) {
+		.pill {
+			padding: 0 0.82em;
+		}
+		.actions {
+			gap: 6px;
+		}
+	}
+	@media (max-width: 345px) {
+		.pill {
+			padding: 0 0.78em;
+		}
+		.pill.orange :global(svg) {
+			display: none;
+		}
+	}
+</style>

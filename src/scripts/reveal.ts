@@ -26,5 +26,6 @@ export function initReveal(): void {
 		{ root: null, rootMargin: '0px 0px -10% 0px', threshold: 0.12 },
 	);
 
+	document.documentElement.classList.add('reveal-enabled');
 	nodes.forEach((el) => io.observe(el));
 }

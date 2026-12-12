@@ -1,61 +1,173 @@
 ---
-import { howItWorksSection, processSteps } from '../../content/site';
-
-const stepIcons = [
-	`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>`,
-	`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-	`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M2 16l8-3 3-8 3 8 8 3-8 3-3 8-3-8-8-3z" stroke-linejoin="round"/></svg>`,
-	`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l3-3 3 3 5-6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-] as const;
+import { Image } from 'astro:assets';
+import trail from '../../Images/trail.png';
+import Arrow from '../Arrow.astro';
+import { processSteps } from '../../content/site';
+type Props = { bookingHref?: string };
+const { bookingHref = '#contact' } = Astro.props;
 ---
 
-<section
-	class="landing-section landing-process"
-	id="how-it-works"
-	aria-labelledby="process-title"
-	data-process-section
->
-	<div class="landing-wrap landing-process__intro">
-		<header class="landing-head landing-head--center" data-reveal>
-			<p class="eyebrow">{howItWorksSection.eyebrow}</p>
-			<h2 id="process-title" class="landing-head__title">{howItWorksSection.title}</h2>
-		</header>
-	</div>
-
-	<div
-		class="process-scroll-track"
-		data-process-scroll-track
-		style={`--process-steps: ${processSteps.length}`}
-	>
-		<div class="process-scroll-sticky" data-process-scroll-sticky>
-			<div class="landing-wrap process-scroll-sticky__inner">
-				<div class="process-timeline" data-process-timeline>
-					<div class="process-timeline__track" aria-hidden="true">
-						<div class="process-timeline__line"></div>
-						<div class="process-timeline__progress"></div>
-					</div>
-
-					<ol class="process-timeline__steps">
-						{
-							processSteps.map((step, i) => (
-								<li class="process-timeline__step" style={`--step-index: ${i}`}>
-									<div class="process-timeline__marker">
-										<span class="process-timeline__ring"></span>
-										<span class="process-timeline__dot">
-											<span class="process-timeline__icon" set:html={stepIcons[i]} />
-										</span>
-										<span class="process-timeline__number">{step.number}</span>
-									</div>
-									<div class="process-timeline__card" data-step={step.number}>
-										<h3 class="process-timeline__title">{step.title}</h3>
-										<p class="process-timeline__desc">{step.description}</p>
-									</div>
-								</li>
-							))
-						}
-					</ol>
-				</div>
+<section id="how-it-works" aria-labelledby="process-title">
+	<Image class="trail" src={trail} alt="" format="webp" quality={88} />
+	<div class="frame">
+		<div>
+			<p class="kicker">How it works</p>
+			<h2 class="display" id="process-title">
+				Start with one task.
+			</h2>
+			<ol>
+				{processSteps.map((step) => (
+					<li data-reveal>
+						<span>{step.number}</span>
+						<div>
+							<h3>{step.title}</h3>
+							<p>{step.description}</p>
+						</div>
+					</li>
+				))}
+			</ol>
+		</div>
+		<div class="calculator">
+			<h3>How much time could you save?</h3>
+			<label for="tasks">
+				Tasks per week <span id="task-count">60</span>
+			</label>
+			<input type="range" min="1" max="300" value="60" id="tasks" />
+			<label for="minutes">
+				Minutes saved per task <span id="time-saved">10</span>
+			</label>
+			<input type="range" min="1" max="60" value="10" id="minutes" />
+			<div class="result">
+				<output for="tasks minutes">
+					<strong>40</strong> <span>hours</span>
+				</output>
+				<p>Estimated time saved over four weeks</p>
 			</div>
+			<a class="pill orange" href={bookingHref}>
+				Plan my automation <Arrow />
+			</a>
 		</div>
 	</div>
 </section>
+<script>
+	const tasks = document.querySelector<HTMLInputElement>('#tasks')!;
+	const minutes = document.querySelector<HTMLInputElement>('#minutes')!;
+	const hours = document.querySelector<HTMLElement>('.result strong')!;
+	function updateEstimate() {
+		document.getElementById('task-count')!.textContent = tasks.value;
+		document.getElementById('time-saved')!.textContent = minutes.value;
+		const estimate = (4 * tasks.valueAsNumber * minutes.valueAsNumber) / 60;
+		hours.textContent = estimate.toLocaleString('en-US', { maximumFractionDigits: 1 });
+		hours.nextElementSibling!.textContent = hours.textContent === '1' ? 'hour' : 'hours';
+	}
+	tasks.addEventListener('input', updateEstimate);
+	minutes.addEventListener('input', updateEstimate);
+	updateEstimate();
+</script>
+<style>
+	section {
+		background: #080808;
+		color: white;
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+	}
+	.trail {
+		position: absolute;
+		z-index: -1;
+		width: 100%;
+		bottom: 0;
+		mask-image: linear-gradient(transparent, black 67%);
+	}
+	.frame {
+		padding-block: clamp(76px, 8vw, 150px) max(160px, 17vw);
+		display: grid;
+		grid-template-columns: 1fr 40%;
+		gap: 8%;
+		align-items: center;
+	}
+	ol {
+		list-style: none;
+		padding: 0;
+		margin: 3em 0 0;
+		display: grid;
+		gap: 2em;
+	}
+	li {
+		display: flex;
+		gap: clamp(16px, 2.2vw, 40px);
+	}
+	li span {
+		font: 500 16px/1.7 monospace;
+		color: #ff7038;
+	}
+	h3 {
+		margin: 0;
+		font-size: clamp(22px, 1.75vw, 34px);
+		font-weight: 520;
+		letter-spacing: -0.045em;
+		line-height: 1.24;
+	}
+	li p,
+	.result p {
+		color: #bfbfbe;
+		margin: 0.4em 0 0;
+		letter-spacing: -0.012em;
+		line-height: 1.55;
+		max-width: 46ch;
+		font-size: clamp(16px, 1.15vw, 21px);
+	}
+	.calculator {
+		background: linear-gradient(135deg, #232323, #111);
+		border: 1px solid #ffffff2b;
+		padding: clamp(26px, 3vw, 60px);
+		border-radius: 24px;
+	}
+	label {
+		display: flex;
+		justify-content: space-between;
+		font-size: clamp(15px, 1.08vw, 20px);
+		margin-top: 1.8em;
+	}
+	label span {
+		font-weight: 600;
+	}
+	input {
+		display: block;
+		accent-color: var(--orange);
+		width: 100%;
+		height: 28px;
+		margin: 5px 0 0;
+		cursor: pointer;
+	}
+	.result {
+		margin: 24px 0;
+		padding-top: 22px;
+		border-top: 1px solid #fff3;
+	}
+	output {
+		display: block;
+		font-size: clamp(32px, 3.4vw, 62px);
+		letter-spacing: -0.055em;
+		line-height: 1.1;
+	}
+	strong {
+		font-weight: 550;
+		color: #ff6522;
+	}
+	.result p {
+		font-size: clamp(14px, 1vw, 18px);
+	}
+	@media (max-width: 880px) {
+		.frame {
+			grid-template-columns: 1fr;
+			gap: 44px;
+			padding-bottom: 34vw;
+		}
+		.trail {
+			width: 190%;
+			max-width: none;
+			right: 0;
+		}
+	}
+</style>

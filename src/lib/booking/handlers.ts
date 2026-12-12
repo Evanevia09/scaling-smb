@@ -84,20 +84,18 @@ export async function handleBookingRequest(
 			try {
 				const booking = await store.createBooking(validation.data);
 
-				// Fire-and-forget Composio: create Calendar event + send confirmation email
-				// We do NOT block the response on this — the booking is already stored.
-				let meetLink: string | undefined;
-				if (ctx?.env) {
+				// In-memory storage alone cannot notify the team. Offer a direct
+				// email handoff if the calendar and email integration is unavailable.
+				const env = ctx?.env;
+				if (env?.COMPOSIO_API_KEY && env.COMPOSIO_GCAL_ID && env.COMPOSIO_GMAIL_ID) {
 					try {
-						const result = await createBookingEvent(ctx.env, validation.data);
-						meetLink = result.meetLink ?? undefined;
+						const result = await createBookingEvent(env, validation.data);
+						return jsonResponse({ booking, meetLink: result.meetLink ?? undefined }, 201);
 					} catch (compErr) {
 						console.error('[booking] Composio integration failed:', compErr);
-						// Non-blocking — booking is stored regardless
 					}
 				}
-
-				return jsonResponse({ booking, meetLink }, 201);
+				return jsonResponse({ booking, needsEmailHandoff: true }, 201);
 			} catch (err) {
 				if (err instanceof Error && err.message === 'TIME_SLOT_TAKEN') {
 					return errorResponse('That time slot was just booked', 409, 'SLOT_TAKEN');

@@ -3,7 +3,8 @@
 	max-width: 100%;
 	background: #fff;
 	border: 1px solid #e8ecf2;
-	border-radius: 14px;
+	border-radius: 20px;
+	overflow: hidden;
 	box-shadow:
 		0 4px 6px -2px rgba(15, 23, 42, 0.05),
 		0 16px 40px -12px rgba(15, 23, 42, 0.1);
@@ -11,22 +12,22 @@
 
 .cardInner {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+	grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
 	min-height: 380px;
 }
 
 .meeting {
 	padding: 1.5rem 1.35rem;
 	border-right: 1px solid #eef1f6;
-	background: #fafbfd;
+	background: #fff;
 }
 
 .meetingIcon {
 	width: 44px;
 	height: 44px;
 	border-radius: 50%;
-	background: rgba(0, 85, 255, 0.1);
-	color: #0055ff;
+	background: rgba(255, 88, 15, 0.1);
+	color: var(--accent);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -35,9 +36,9 @@
 
 .meetingTitle {
 	margin: 0 0 0.35rem;
-	font-size: 1.05rem;
+	font-size: 1.26rem;
 	font-weight: 700;
-	color: #0f172a;
+	color: #131313;
 	letter-spacing: -0.02em;
 }
 
@@ -48,14 +49,14 @@
 	gap: 0.35rem;
 	font-size: 0.88rem;
 	font-weight: 600;
-	color: #64748b;
+	color: #585858;
 }
 
 .meetingDesc {
 	margin: 0 0 1.1rem;
 	font-size: 0.84rem;
 	line-height: 1.55;
-	color: #64748b;
+	color: #585858;
 }
 
 .meetingFeatures {
@@ -72,14 +73,14 @@
 	align-items: center;
 	gap: 0.5rem;
 	font-size: 0.84rem;
-	color: #475569;
+	color: #474747;
 }
 
 .featureDot {
 	width: 5px;
 	height: 5px;
 	border-radius: 50%;
-	background: #94a3b8;
+	background: #656565;
 	flex-shrink: 0;
 }
 
@@ -89,7 +90,7 @@
 	flex-direction: column;
 	min-width: 0;
 	overflow-y: auto;
-	max-height: min(72vh, 680px);
+
 }
 
 .steps {
@@ -117,32 +118,32 @@
 	font-size: 0.72rem;
 	font-weight: 700;
 	background: #e8ecf2;
-	color: #64748b;
+	color: #585858;
 }
 
 .stepCurrent .stepNum {
-	background: #0055ff;
+	background: var(--accent);
 	color: #fff;
 }
 
 .stepDone .stepNum {
-	background: rgba(0, 85, 255, 0.15);
-	color: #0055ff;
+	background: rgba(255, 88, 15, 0.15);
+	color: var(--accent);
 }
 
 .stepLabel {
-	font-size: 0.62rem;
+	font-size: 0.75rem;
 	font-weight: 600;
-	color: #94a3b8;
+	color: #656565;
 	letter-spacing: 0.02em;
 }
 
 .stepCurrent .stepLabel {
-	color: #0055ff;
+	color: var(--accent);
 }
 
 .stepDone .stepLabel {
-	color: #475569;
+	color: #474747;
 }
 
 .stepBody {
@@ -162,10 +163,10 @@
 .backBtn {
 	min-height: 44px;
 	padding: 0 1rem;
-	border: 1px solid #e2e8f0;
+	border: 1px solid #e4e4e4;
 	border-radius: 8px;
 	background: #fff;
-	color: #334155;
+	color: #242424;
 	font-size: 0.88rem;
 	font-weight: 600;
 	cursor: pointer;
@@ -185,7 +186,7 @@
 }
 
 .confirmBtn:disabled:hover {
-	background: #0055ff;
+	background: var(--accent);
 }
 
 .field {
@@ -198,7 +199,7 @@
 .fieldLabel {
 	font-size: 0.72rem;
 	font-weight: 600;
-	color: #64748b;
+	color: #585858;
 }
 
 .input,
@@ -206,11 +207,11 @@
 .textarea {
 	width: 100%;
 	padding: 0.5rem 0.65rem;
-	border: 1px solid #e2e8f0;
+	border: 1px solid #e4e4e4;
 	border-radius: 8px;
 	font-size: 0.84rem;
 	font-family: inherit;
-	color: #334155;
+	color: #242424;
 	background: #fff;
 }
 
@@ -231,7 +232,7 @@
 .input:focus-visible,
 .select:focus-visible,
 .textarea:focus-visible {
-	outline: 2px solid #0055ff;
+	outline: 2px solid var(--accent);
 	outline-offset: 2px;
 }
 
@@ -245,7 +246,7 @@
 .meetingSummary {
 	margin-top: 1.25rem;
 	padding-top: 1rem;
-	border-top: 1px solid #e2e8f0;
+	border-top: 1px solid #e4e4e4;
 }
 
 .meetingSummaryLabel {
@@ -254,28 +255,28 @@
 	font-weight: 700;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: #94a3b8;
+	color: #656565;
 }
 
 .meetingSummaryValue {
 	margin: 0;
 	font-size: 0.88rem;
 	font-weight: 700;
-	color: #0f172a;
+	color: #131313;
 	line-height: 1.35;
 }
 
 .meetingSummaryMeta {
 	margin: 0.25rem 0 0;
 	font-size: 0.8rem;
-	color: #64748b;
+	color: #585858;
 }
 
 .calendarTitle {
 	margin: 0 0 1rem;
 	font-size: 0.95rem;
 	font-weight: 700;
-	color: #0f172a;
+	color: #131313;
 }
 
 .monthRow {
@@ -288,16 +289,16 @@
 .monthLabel {
 	font-size: 0.92rem;
 	font-weight: 700;
-	color: #0f172a;
+	color: #131313;
 }
 
 .monthNav {
 	width: 32px;
 	height: 32px;
-	border: 1px solid #e2e8f0;
+	border: 1px solid #e4e4e4;
 	border-radius: 8px;
 	background: #fff;
-	color: #334155;
+	color: #242424;
 	font-size: 1.1rem;
 	line-height: 1;
 	cursor: pointer;
@@ -323,10 +324,10 @@
 
 .weekday {
 	text-align: center;
-	font-size: 0.62rem;
+	font-size: 0.75rem;
 	font-weight: 700;
 	letter-spacing: 0.06em;
-	color: #94a3b8;
+	color: #656565;
 	padding: 0.2rem 0;
 }
 
@@ -347,7 +348,7 @@
 	background: transparent;
 	font-size: 0.82rem;
 	font-weight: 600;
-	color: #334155;
+	color: #242424;
 	cursor: pointer;
 	transition:
 		background 0.15s ease,
@@ -355,12 +356,12 @@
 }
 
 .dayAvailable:hover {
-	background: rgba(0, 85, 255, 0.1);
-	color: #0055ff;
+	background: rgba(255, 88, 15, 0.1);
+	color: var(--accent);
 }
 
 .daySelected {
-	background: #0055ff !important;
+	background: var(--accent) !important;
 	color: #fff !important;
 }
 
@@ -377,7 +378,7 @@
 	margin: 0 0 0.65rem;
 	font-size: 0.82rem;
 	font-weight: 600;
-	color: #475569;
+	color: #474747;
 }
 
 .timeGrid {
@@ -388,12 +389,12 @@
 
 .timeSlot {
 	padding: 0.45rem 0.35rem;
-	border: 1px solid #e2e8f0;
+	border: 1px solid #e4e4e4;
 	border-radius: 8px;
 	background: #fff;
 	font-size: 0.78rem;
 	font-weight: 600;
-	color: #334155;
+	color: #242424;
 	cursor: pointer;
 	transition:
 		border-color 0.15s ease,
@@ -402,8 +403,8 @@
 }
 
 .timeSlot:hover:not(:disabled) {
-	border-color: #0055ff;
-	color: #0055ff;
+	border-color: var(--accent);
+	color: var(--accent);
 }
 
 .timeSlotBlocked {
@@ -413,7 +414,7 @@
 	background: #f1f5f9;
 	font-size: 0.78rem;
 	font-weight: 600;
-	color: #94a3b8;
+	color: #656565;
 	cursor: not-allowed;
 	text-decoration: line-through;
 	opacity: 0.75;
@@ -421,9 +422,9 @@
 
 .timeSlotActive {
 	padding: 0.45rem 0.35rem;
-	border: 1px solid #0055ff;
+	border: 1px solid var(--accent);
 	border-radius: 8px;
-	background: #0055ff;
+	background: var(--accent);
 	font-size: 0.78rem;
 	font-weight: 600;
 	color: #fff;
@@ -436,7 +437,7 @@
 	min-height: 44px;
 	border: none;
 	border-radius: 8px;
-	background: #0055ff;
+	background: var(--accent);
 	color: #fff;
 	font-size: 0.9rem;
 	font-weight: 700;
@@ -445,7 +446,7 @@
 }
 
 .confirmBtn:hover {
-	background: #0046d6;
+	background: var(--accent-strong);
 }
 
 .success {
@@ -474,7 +475,7 @@
 	margin: 0 0 0.5rem;
 	font-size: 1.35rem;
 	font-weight: 800;
-	color: #0f172a;
+	color: #131313;
 	letter-spacing: -0.02em;
 }
 
@@ -482,24 +483,24 @@
 	margin: 0 0 1rem;
 	font-size: 0.9rem;
 	line-height: 1.55;
-	color: #475569;
+	color: #474747;
 	max-width: 22rem;
 }
 
 .successBooking {
-	margin: 0;
+	margin: 0 0 1.25rem;
 	padding: 0.65rem 0.85rem;
 	border-radius: 8px;
-	background: rgba(0, 85, 255, 0.06);
-	border: 1px solid rgba(0, 85, 255, 0.12);
+	background: rgba(255, 88, 15, 0.06);
+	border: 1px solid rgba(255, 88, 15, 0.12);
 	font-size: 0.84rem;
 	line-height: 1.5;
-	color: #334155;
+	color: #242424;
 	max-width: 20rem;
 }
 
 .successBooking strong {
-	color: #0f172a;
+	color: #131313;
 }
 
 
@@ -510,8 +511,13 @@
 
 	.meeting {
 		border-right: 0;
+		padding:1.2rem;
 		border-bottom: 1px solid #eef1f6;
 	}
+
+	.meetingIcon,.meetingFeatures,.meetingDesc { display:none; }
+	.meetingDuration { margin-bottom:0; }
+	.calendarPane { padding:1rem; }
 
 	.timeGrid {
 		grid-template-columns: repeat(2, 1fr);

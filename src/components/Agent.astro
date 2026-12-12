@@ -1,0 +1,448 @@
+---
+import Arrow from './Arrow.astro';
+import { contact } from '../content/site';
+import { questions } from '../lib/inquiry';
+---
+
+<dialog
+	id="agent"
+	aria-label="ScalingSMB AI"
+	data-email={contact.email}
+	data-whatsapp={contact.whatsappWa}
+>
+	<div class="agent-card">
+		<div class="agent-bar">
+			<span class="orb" aria-hidden="true"></span> ScalingSMB AI
+			<button type="button" class="close" aria-label="Close conversation">
+				<svg
+					viewBox="0 0 24 24"
+					width="20"
+					height="20"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.6"
+					aria-hidden="true"
+				>
+					<path d="m5 5 14 14M5 19 19 5" />
+				</svg>
+			</button>
+		</div>
+		<div class="steps" aria-hidden="true">
+			{questions.map(() => (
+				<span></span>
+			))}
+		</div>
+		<div aria-live="polite" aria-atomic="true">
+			<p class="step"></p>
+			<p class="reply"></p>
+			<h2 id="question" tabindex="-1"></h2>
+		</div>
+		<div class="conversation">
+			<div class="input-row">
+				<input
+					type="text"
+					aria-labelledby="question"
+					autocomplete="off"
+					aria-describedby="agent-error"
+				/>
+				<button type="button" class="next" aria-label="Continue">
+					<svg
+						width="22"
+						height="22"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						aria-hidden="true"
+					>
+						<path d="M12 20V4m-7 7 7-7 7 7" />
+					</svg>
+				</button>
+			</div>
+			<p id="agent-error" role="alert"></p>
+			<div class="agent-foot">
+				<button type="button" class="back">
+					← Back
+				</button>
+				<span class="notice"></span>
+			</div>
+		</div>
+		<div class="result" hidden>
+			<p></p>
+			<div class="send">
+				<a class="email">
+					Open email draft <Arrow />
+				</a>
+				<a class="wa" target="_blank" rel="noopener noreferrer">
+					WhatsApp <Arrow />
+				</a>
+			</div>
+			<button class="again" type="button">
+				Start over
+			</button>
+		</div>
+	</div>
+</dialog>
+
+<script>
+	import {
+		questions,
+		localSuggestion,
+		validContact,
+		introduction,
+		type Inquiry,
+	} from '../lib/inquiry';
+	const dialog = document.querySelector<HTMLDialogElement>('#agent')!;
+	const select = <T extends HTMLElement = HTMLElement>(selector: string) =>
+		dialog.querySelector<T>(selector)!;
+	const answer = select<HTMLInputElement>('input');
+	const next = select<HTMLButtonElement>('.next');
+	const back = select<HTMLButtonElement>('.back');
+	const prompt = select('#question');
+	const reply = select('.reply');
+	const error = select('#agent-error');
+	const inquiry: Inquiry = { business: '', goal: '', contact: '' };
+	let step = 0;
+	let pending = false;
+	const isHome = location.pathname === '/';
+
+	function showQuestion() {
+		const { field, prompt: question, placeholder, limit } = questions[step];
+		select('.step').textContent = `Question ${step + 1} of 3`;
+		dialog.querySelectorAll('.steps span').forEach((el, i) => el.classList.toggle('on', i <= step));
+		if (step !== 2) reply.textContent = '';
+		prompt.textContent = question;
+		answer.maxLength = limit;
+		answer.value = inquiry[field];
+		answer.placeholder = placeholder;
+		answer.enterKeyHint = step === 2 ? 'send' : 'next';
+		answer.removeAttribute('aria-invalid');
+		error.textContent = '';
+		back.hidden = step === 0;
+		next.setAttribute('aria-label', step === 2 ? 'Send inquiry' : 'Continue');
+		select('.notice').textContent =
+			step === 2
+				? 'Email or phone is fine.'
+				: 'AI may process your first two answers. Please omit sensitive details.';
+		if (dialog.open) answer.focus();
+	}
+
+	async function post(payload: object) {
+		try {
+			const res = await fetch('/api/inquiry', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload),
+				signal: AbortSignal.timeout(9000),
+			});
+			if (res.ok) return await res.json();
+		} catch {
+			/* A static host or offline browser can use the local flow. */
+		}
+		return null;
+	}
+
+	function finish(received: boolean) {
+		select('.conversation').hidden = true;
+		select('.result').hidden = false;
+		select('.step').textContent = 'Three answers complete';
+		reply.textContent = '';
+		prompt.textContent = received ? 'Thanks for reaching out.' : 'Your introduction is ready.';
+		select('.result p').textContent = received
+			? 'Evan has your answers and will follow up using the contact details you shared.'
+			: 'Your answers haven’t been sent yet. Send them directly to Evan by email or WhatsApp.';
+		select('.send').hidden = received;
+		if (!received) {
+			const body = encodeURIComponent(introduction(inquiry));
+			select<HTMLAnchorElement>('.email').href =
+				`mailto:${dialog.dataset.email}?subject=AI%20infrastructure%20and%20automation&body=${body}`;
+			select<HTMLAnchorElement>('.wa').href = `${dialog.dataset.whatsapp}?text=${body}`;
+		}
+		if (dialog.open) prompt.focus();
+	}
+
+	async function advance() {
+		if (pending || select('.conversation').hidden) return;
+		const value = answer.value.trim();
+		if (!value || (step === 2 && !validContact(value))) {
+			error.textContent =
+				step === 2
+					? 'Enter an email address or a phone number with 7 to 15 digits.'
+					: 'Please type a short answer to continue.';
+			answer.setAttribute('aria-invalid', 'true');
+			answer.focus();
+			return;
+		}
+		inquiry[questions[step].field] = value;
+		if (step === 0) {
+			step++;
+			showQuestion();
+			return;
+		}
+		pending = next.disabled = back.disabled = answer.readOnly = true;
+		dialog.setAttribute('aria-busy', 'true');
+		select('.step').textContent = step === 1 ? 'Thinking…' : 'Sending…';
+		const result =
+			step === 1
+				? await post({ action: 'suggest', business: inquiry.business, goal: inquiry.goal })
+				: await post({ action: 'send', ...inquiry });
+		pending = next.disabled = back.disabled = answer.readOnly = false;
+		dialog.removeAttribute('aria-busy');
+		if (step === 1) {
+			reply.textContent = result?.idea || localSuggestion(inquiry);
+			step++;
+			showQuestion();
+		} else finish(result?.received === true);
+	}
+
+	next.addEventListener('click', advance);
+	answer.addEventListener('keydown', (event) => {
+		if (event.key === 'Enter' && !event.isComposing && !event.repeat) advance();
+	});
+	back.addEventListener('click', () => {
+		inquiry[questions[step].field] = answer.value;
+		step--;
+		showQuestion();
+	});
+	function reset() {
+		step = 0;
+		inquiry.business = inquiry.goal = inquiry.contact = '';
+		select('.conversation').hidden = false;
+		select('.result').hidden = true;
+		for (const link of dialog.querySelectorAll('.send a')) link.removeAttribute('href');
+		showQuestion();
+	}
+	select('.again').addEventListener('click', reset);
+	function open() {
+		dialog.showModal();
+		if (!select('.conversation').hidden) answer.focus();
+	}
+	showQuestion();
+	document.querySelectorAll('[data-agent]').forEach((button) => button.addEventListener('click', open));
+	select('.close').addEventListener('click', () => dialog.close());
+	dialog.addEventListener('click', (event) => {
+		if (event.target === dialog) dialog.close();
+	});
+	// Existing article links and bookmarks still point to the old booking section.
+	function openLegacyLink() {
+		if (isHome && ['#contact', '#book'].includes(location.hash)) {
+			history.replaceState(null, '', location.pathname + location.search);
+			open();
+		}
+	}
+	window.addEventListener('hashchange', openLegacyLink);
+	openLegacyLink();
+</script>
+
+<style>
+	:global(html:has(#agent[open])) {
+		overflow: hidden;
+	}
+	dialog {
+		width: min(540px, 92vw);
+		padding: 0;
+		margin: auto;
+		background: #111113;
+		color: #f8f8f8;
+		border: 1px solid #ffffff26;
+		border-radius: 24px;
+		box-shadow: 0 30px 110px #0009;
+	}
+	dialog::backdrop {
+		background: #020203b5;
+		backdrop-filter: blur(14px);
+	}
+	.agent-card {
+		padding: clamp(22px, 4vw, 38px);
+		background: radial-gradient(ellipse at top left, #ff6c2414, transparent 50%);
+	}
+	button,
+	input {
+		font: inherit;
+		border: none;
+		padding: 0;
+		background: none;
+		color: inherit;
+	}
+	button {
+		cursor: pointer;
+	}
+	button:disabled {
+		cursor: wait;
+		opacity: 0.55;
+	}
+	.agent-bar,
+	.input-row,
+	.agent-foot {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+	.agent-bar {
+		font-size: 17px;
+		letter-spacing: -0.04em;
+		font-weight: 560;
+	}
+	.orb {
+		width: 34px;
+		height: 34px;
+		border-radius: 50%;
+		background: radial-gradient(
+			ellipse at 30% 20%,
+			#ffefce,
+			#ff7329 26%,
+			#a42e01 51%,
+			#270d02 68%,
+			#ff7220 85%
+		);
+		box-shadow:
+			inset 0 0 4px #fff7,
+			0 0 22px #ff510043;
+	}
+	.close,
+	.next {
+		border-radius: 50%;
+		width: 42px;
+		height: 42px;
+		flex: none;
+		display: grid;
+		place-items: center;
+		margin-left: auto;
+	}
+	.close {
+		border: 1px solid #ffffff28;
+		color: #eee;
+	}
+	.close:hover {
+		background: #fff2;
+	}
+	.steps {
+		display: flex;
+		gap: 5px;
+		margin: 28px 0;
+	}
+	.steps span {
+		flex: 1;
+		height: 2px;
+		background: #ffffff26;
+	}
+	.steps .on,
+	.next {
+		background: #ff692d;
+		color: #15100d;
+	}
+	p {
+		margin: 0;
+		font-size: 15px;
+		line-height: 1.5;
+		color: #c5c2c1;
+	}
+	.step {
+		font-size: 11px;
+		text-transform: uppercase;
+		letter-spacing: 0.14em;
+		color: #ff864c;
+	}
+	.reply:not(:empty) {
+		margin-top: 16px;
+	}
+	h2 {
+		margin: 14px 0 26px;
+		font-size: clamp(28px, 4.5vw, 40px);
+		font-weight: 490;
+		letter-spacing: -0.052em;
+		line-height: 1.1;
+		text-wrap: balance;
+		outline: none;
+	}
+	.input-row {
+		background: #ffffff09;
+		border: 1px solid #ffffff30;
+		padding: 9px 9px 9px 16px;
+		border-radius: 16px;
+	}
+	.input-row:focus-within {
+		border-color: #ff783fba;
+	}
+	input {
+		min-width: 0;
+		flex: 1;
+		font-size: 16px;
+		outline: none;
+	}
+	input::placeholder {
+		color: #9e9c9b;
+	}
+	.next:hover,
+	.email:hover {
+		background: #ff925f;
+	}
+	#agent-error:not(:empty) {
+		color: #ff9061;
+		font-size: 14px;
+		margin-top: 12px;
+	}
+	.agent-foot {
+		margin-top: 18px;
+		font-size: 12px;
+		color: #aba8a6;
+		justify-content: space-between;
+	}
+	.back,
+	.again {
+		flex: none;
+		font-size: 14px;
+		color: white;
+	}
+	.again {
+		margin-top: 26px;
+	}
+	.send:not([hidden]) {
+		margin-top: 24px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+	.send a :global(svg) {
+		width: 16px;
+		height: 16px;
+	}
+	.send a {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 12px 16px;
+		border-radius: 40px;
+		font-size: 14px;
+		font-weight: 550;
+		color: white;
+		text-decoration: none;
+		border: 1px solid #fff4;
+	}
+	.send .email {
+		color: #141414;
+		background: #ff692d;
+		border: none;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		dialog[open] {
+			animation: enter 0.28s ease-out;
+		}
+		dialog[aria-busy] .orb {
+			animation: pulse 0.75s ease-in-out infinite alternate;
+		}
+		@keyframes enter {
+			from {
+				opacity: 0;
+				transform: translateY(15px);
+			}
+		}
+		@keyframes pulse {
+			to {
+				transform: scale(0.84) rotate(160deg);
+			}
+		}
+	}
+</style>

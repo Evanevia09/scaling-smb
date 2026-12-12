@@ -19,7 +19,7 @@ export class BookingApiClient {
 	constructor(options: BookingApiClientOptions = {}) {
 		const base = options.baseUrl ?? BOOKING_API_PREFIX;
 		this.baseUrl = base.replace(/\/+$/, '');
-		this.fetchFn = options.fetch ?? fetch;
+		this.fetchFn = options.fetch ?? fetch.bind(globalThis);
 	}
 
 	private async request<T>(path: string, init?: RequestInit): Promise<T> {

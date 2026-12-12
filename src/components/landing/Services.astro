@@ -1,89 +1,123 @@
 ---
-import { Picture } from 'astro:assets';
-import { featuredService, secondaryServices, servicesSection } from '../../content/site';
-import servicesBg from '../../Images/bg-services/Man_standing_showing_confidence_202606021050.jpeg';
-
-const featured = featuredService;
+import { Image } from 'astro:assets';
+import illustrations from '../../Images/solutions.png';
+import Arrow from '../Arrow.astro';
+import { featuredService, adzProduct } from '../../content/site';
+const solutions = [
+	{
+		name: 'AI agents',
+		description:
+			'Answer inquiries after hours, qualify leads and book appointments. Your team takes over when a conversation needs a personal touch.',
+		link: 'Explore AI engineering',
+		href: featuredService.href,
+	},
+	{
+		name: 'Workflow automation',
+		description:
+			'Connect your inbox, CRM and internal tools. A signed proposal can start onboarding, assign tasks and schedule a check-in.',
+		link: 'See an onboarding example',
+		href: '/blog/how-i-built-a-client-onboarding-system/',
+	},
+	{
+		name: 'Customer acquisition',
+		description:
+			'Bring in new customers through local search, faster websites and Google Ads. Our AI agent Adz spots wasted spend every day.',
+		link: 'Meet Adz',
+		href: adzProduct.href,
+	},
+];
 ---
 
-<section class="landing-section landing-services" id="services" aria-labelledby="services-title">
-	<div class="landing-services__bg" aria-hidden="true">
-		<Picture
-			src={servicesBg}
-			formats={['avif', 'webp']}
-			widths={[640, 960, 1280, 1600]}
-			sizes="100vw"
-			alt=""
-			loading="lazy"
-			decoding="async"
-			class="landing-services__bg-img"
-		/>
-	</div>
-
-	<div class="landing-services__content">
-		<div class="landing-wrap">
-			<header class="landing-head" data-reveal>
-				<p class="eyebrow">{servicesSection.eyebrow}</p>
-				<h2 id="services-title" class="landing-head__title">{servicesSection.title}</h2>
-				<p class="landing-head__lede">{servicesSection.lede}</p>
-			</header>
-
-			<article class="service-card service-card--featured" data-reveal>
-				<div class="service-card__glass">
-					<div class="service-card__inner">
-						<div class="service-card__header">
-							<span class="service-card__number">{featured.number} · Flagship</span>
-							<h3 class="service-card__title">{featured.title}</h3>
-						</div>
-						<p class="service-card__tagline">{featured.tagline}</p>
-						<p class="service-card__desc">{featured.description}</p>
-						<ul class="service-card__bullets">
-							{featured.bullets.map((bullet) => (
-								<li>{bullet}</li>
-							))}
-						</ul>
-						{
-							featured.href && (
-								<a class="service-card__more" href={featured.href}>
-									Read the FDE story
-									<span aria-hidden="true"> →</span>
-								</a>
-							)
-						}
-					</div>
+<section class="frame section-pad" id="services" aria-labelledby="solutions-title">
+	<p class="kicker">Solutions</p>
+	<h2 class="display" id="solutions-title">
+		Where AI can help.
+	</h2>
+	<div class="grid">
+		{solutions.map(({ name, description, link, href }, i) => (
+			<a href={href} data-reveal>
+				<div class="art">
+					<Image
+						src={illustrations}
+						alt=""
+						width={1800}
+						format="webp"
+						quality={88}
+						style={`margin-left:-${i * 100}%`}
+					/>
 				</div>
-			</article>
-
-			<div class="services-secondary">
-				{
-					secondaryServices.map((service) => {
-						const Tag = service.href ? 'a' : 'article';
-						const extra = service.href
-							? { href: service.href, class: 'service-card service-card--secondary service-card--link' }
-							: { class: 'service-card service-card--secondary' };
-						return (
-							<Tag {...extra} data-reveal>
-								<div class="service-card__glass">
-									<div class="service-card__inner">
-										<div class="service-card__header">
-											<span class="service-card__number">{service.number}</span>
-											<h3 class="service-card__title">{service.title}</h3>
-										</div>
-										<p class="service-card__tagline">{service.tagline}</p>
-										<p class="service-card__desc">{service.description}</p>
-										{service.href && (
-											<span class="service-card__more">
-												Learn more
-												<span aria-hidden="true"> →</span>
-											</span>
-										)}
-									</div>
-								</div>
-							</Tag>
-						);
-					})
-				}
-			</div>
-		</div>
+				<h3>{name}</h3>
+				<p>{description}</p>
+				<span>
+					{link} <Arrow />
+				</span>
+			</a>
+		))}
 	</div>
 </section>
+<style>
+	.grid {
+		margin-top: clamp(32px, 4vw, 72px);
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 2vw;
+	}
+	a {
+		display: flex;
+		flex-direction: column;
+		text-decoration: none;
+		color: inherit;
+	}
+	.art {
+		overflow: hidden;
+		background: #eee;
+		border-radius: 18px;
+	}
+	.art img {
+		width: 300%;
+		max-width: none;
+		transition: transform 0.55s var(--ease-out);
+	}
+	a:hover img {
+		transform: scale(1.055);
+	}
+	h3 {
+		font-size: clamp(22px, 2vw, 38px);
+		letter-spacing: -0.05em;
+		font-weight: 550;
+		margin: 0.9em 0 0.3em;
+		line-height: 1.2;
+	}
+	a p {
+		margin: 0 0 1.3em;
+		font-size: clamp(16px, 1.18vw, 21px);
+		line-height: 1.55;
+		letter-spacing: -0.018em;
+		color: var(--text-muted);
+		max-width: 36ch;
+	}
+	span {
+		margin-top: auto;
+		display: flex;
+		gap: 0.6em;
+		align-items: center;
+		font-weight: 560;
+		letter-spacing: -0.02em;
+	}
+	span :global(svg),
+	a:hover span {
+		color: var(--accent);
+	}
+	@media (max-width: 760px) {
+		.grid {
+			grid-template-columns: 1fr;
+			gap: 48px;
+		}
+		a p {
+			max-width: 100%;
+		}
+		h3 {
+			font-size: 28px;
+		}
+	}
+</style>

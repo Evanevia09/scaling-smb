@@ -54,6 +54,7 @@ export type BookingRecord = CreateBookingRequest & {
 export type CreateBookingResponse = {
 	booking: BookingRecord;
 	meetLink?: string;
+	needsEmailHandoff?: boolean;
 };
 
 export type ApiErrorBody = {
