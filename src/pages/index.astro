@@ -140,7 +140,7 @@ const chapters = [
 
 <script>
 	import { animate } from '../scripts/particles';
-	const main = document.querySelector('main')!;
+	import { initStoryScroll } from '../scripts/story-scroll';
 	const stage = document.querySelector<HTMLElement>('.stage')!;
 	const scenes = [...stage.querySelectorAll<HTMLElement>('section')];
 	const markers = stage.querySelectorAll('.track i');
@@ -153,22 +153,21 @@ const chapters = [
 	const last = scenes.length - 1;
 	let current = -1,
 		position = 0;
-	const distance = () => (main.offsetHeight - stage.offsetHeight) / last;
-	function update() {
-		const amount = Math.max(0, Math.min(last, scrollY / distance()));
+	const poster = stage.querySelector<HTMLImageElement>('.poster')!;
+	function update(amount: number) {
 		const index = Math.round(amount);
 		if (index !== current) {
 			current = index;
-			stage.querySelector<HTMLImageElement>('.poster')!.src = '/particles/scene-' + index + '.webp';
+			poster.src = '/particles/scene-' + index + '.webp';
 			stage.style.setProperty('--tone', scenes[index].style.getPropertyValue('--light'));
 			number.textContent = '0' + (index + 1);
 			markers.forEach((marker, i) => marker.classList.toggle('active', i === index));
+			scenes.forEach((scene, i) => { scene.inert = index !== i; });
 			hint.hidden = index === last;
 			stage.classList.toggle('closing', index === last);
 		}
-		// Hold the composition at either end of the scroll interval.
-		const t = Math.min(1, Math.max(0, ((amount % 1) - 0.08) / 0.84));
-		position = reduced.matches ? index : Math.floor(amount) + t * t * (3 - 2 * t);
+		position = reduced.matches ? index : amount;
+		poster.style.opacity = String(1 - Math.abs(position - index) * 2);
 		// Bring in the labels only once the particles have formed the three layers.
 		layers.style.opacity = String(Math.max(0, 1 - Math.abs(2 - position) * 4));
 		workflow.style.opacity = String(Math.max(0, 1 - Math.abs(4 - position) * 4));
@@ -176,44 +175,12 @@ const chapters = [
 		platforms.style.opacity = String(logoOpacity);
 		scenes.forEach((scene, i) => {
 			const delta = i - position;
-			scene.style.opacity = String(Math.max(0, 1 - Math.abs(delta) * 2.12));
+			const opacity = Math.max(0, 1 - Math.abs(delta) * 2);
+			scene.style.opacity = String(opacity * opacity * (3 - 2 * opacity));
 			scene.style.transform = `translateY(${delta * 80}px)`;
-			scene.inert = index !== i;
 		});
 	}
-	hint.addEventListener('click', () =>
-		scrollTo({
-			top: Math.round((current + 1) * distance()),
-			behavior: reduced.matches ? 'instant' : 'smooth',
-		}),
-	);
-	// A single wheel step should advance the story. Longer gestures keep their
-	// native momentum and land on the closest chapter after the user pauses.
-	let idle: ReturnType<typeof setTimeout>;
-	let resting = Math.round(scrollY / distance());
-	function settle() {
-		const amount = scrollY / distance();
-		const delta = amount - resting;
-		const step = Math.abs(delta) > 0.08 && Math.abs(delta) < 0.5;
-		const target = step ? resting + Math.sign(delta) : current;
-		resting = Math.max(0, Math.min(last, target));
-		if (Math.abs(amount - resting) > 0.002) {
-			scrollTo({ top: Math.round(resting * distance()), behavior: 'smooth' });
-		}
-	}
-	window.addEventListener(
-		'scroll',
-		() => {
-			update();
-			clearTimeout(idle);
-			if (!reduced.matches) idle = setTimeout(settle, 320);
-			else resting = current;
-		},
-		{ passive: true },
-	);
-	window.addEventListener('resize', update);
-	reduced.addEventListener('change', update);
-	update();
+	initStoryScroll(last, hint, reduced, update);
 	animate(stage.querySelector('canvas')!, platforms, workflow, () => position, reduced).catch(() => {
 		/* Keep the still artwork visible. */
 	});

@@ -1,11 +1,11 @@
-import { COUNT, DUST, makeClouds } from './constellations';
+import { COUNT, DUST, FILAMENT_END, makeClouds } from './constellations';
 
 const vertex = `
 precision highp float;
 attribute vec4 source, target, seed, meta;
 uniform vec2 hubs[4];
 uniform float job;
-uniform float phase, time, size, turn, bloom, chapter;
+uniform float phase, time, size, turn, bloom, chapter, gain;
 uniform vec2 scale, pointer;
 uniform vec3 tint;
 varying vec3 color;
@@ -75,7 +75,7 @@ void main() {
 	vec3 ink=mix(tint,layer,architecture);
 	if(mark) ink=mix(ink,brand,logos);
 	vec3 lit=mix(ink,vec3(1.,.94,.79),heat);
-	color=lit*energy*(1.72-.78*arc);
+	color=lit*energy*(1.72-.78*arc)*gain;
 	float diameter=(.65+1.07*seed.y+spark*2.45)*perspective*size;
 	gl_PointSize=max(1.,diameter)*(1.+bloom*4.);
 	color*=mix(1.,.14,bloom);
@@ -128,6 +128,7 @@ function renderer(canvas: HTMLCanvasElement, data: ReturnType<typeof makeClouds>
 		[
 			'scale',
 			'size',
+			'gain',
 			'phase',
 			'time',
 			'turn',
@@ -149,6 +150,7 @@ function renderer(canvas: HTMLCanvasElement, data: ReturnType<typeof makeClouds>
 		tint: number[],
 		hubs: Float32Array,
 		job: number,
+		detail: number,
 	) => {
 		const index = Math.min(data.clouds.length - 2, Math.floor(progress));
 		if (last !== index) {
@@ -167,7 +169,10 @@ function renderer(canvas: HTMLCanvasElement, data: ReturnType<typeof makeClouds>
 		gl.viewport(0, 0, canvas.width, canvas.height);
 		gl.clear(gl.COLOR_BUFFER_BIT);
 		gl.uniform2f(uniforms.scale, (scale * 2) / canvas.width, (scale * 2) / canvas.height);
-		gl.uniform1f(uniforms.size, scale / 119);
+		// Keep the cloud luminous as the sample count changes.
+		const gain = 1 / Math.sqrt(detail);
+		gl.uniform1f(uniforms.size, (scale / 119) * Math.sqrt(gain));
+		gl.uniform1f(uniforms.gain, gain);
 		gl.uniform1f(uniforms.time, seconds);
 		gl.uniform1f(uniforms.phase, progress - index);
 		gl.uniform1f(uniforms.chapter, progress);
@@ -177,9 +182,15 @@ function renderer(canvas: HTMLCanvasElement, data: ReturnType<typeof makeClouds>
 		gl.uniform1f(uniforms.job, job);
 		gl.uniform2f(uniforms.pointer, x, y);
 		gl.uniform1f(uniforms.bloom, 0);
-		gl.drawArrays(gl.POINTS, 0, COUNT);
+		if (detail === 1) gl.drawArrays(gl.POINTS, 0, COUNT);
+		else {
+			// Sample each group proportionally so the silhouette stays intact.
+			gl.drawArrays(gl.POINTS, 0, Math.round(DUST * detail));
+			gl.drawArrays(gl.POINTS, DUST, Math.round((FILAMENT_END - DUST) * detail));
+			gl.drawArrays(gl.POINTS, FILAMENT_END, Math.round((COUNT - FILAMENT_END) * detail));
+		}
 		gl.uniform1f(uniforms.bloom, 1);
-		gl.drawArrays(gl.POINTS, DUST, 22000);
+		gl.drawArrays(gl.POINTS, DUST, Math.round(22000 * detail));
 	};
 }
 
@@ -229,7 +240,9 @@ export async function animate(
 		py = 0,
 		scale = 1;
 	let frame = 0,
-		lastTime = -100;
+		lastTime = -100,
+		lastProgress = -1,
+		restFrameMs = 33;
 	function resize() {
 		const w = canvas.clientWidth,
 			h = canvas.clientHeight;
@@ -245,14 +258,25 @@ export async function animate(
 	function paint(now: number) {
 		frame = 0;
 		if (!motion.matches) request();
-		if (now - lastTime < 30 && !motion.matches) return;
-		const dt = Math.min(0.1, (now - lastTime) / 1000);
+		const progress = getProgress();
+		// Match the display refresh rate during a morph. Save GPU time at rest.
+		const frameMs = now - lastTime;
+		if (progress === lastProgress && !motion.matches) {
+			if (frameMs < 30) return;
+			if (frameMs < 200) restFrameMs += (frameMs - restFrameMs) * 0.15;
+		}
+		// On slower GPUs, ease down the particle count only while shapes disperse.
+		// Use the settled frame time to avoid changing quality mid-transition.
+		const budgetCut = Math.max(0, Math.min(0.75, (restFrameMs - 42) / 25));
+		const detail = 1 - budgetCut * Math.sin((progress % 1) * Math.PI);
+		lastProgress = progress;
+		const dt = Math.min(0.1, frameMs / 1000);
 		lastTime = now;
-		const progress = getProgress(),
-			i = Math.min(data.clouds.length - 2, Math.floor(progress));
+		const i = Math.min(data.clouds.length - 2, Math.floor(progress));
 		const tint = palette[i].map((value, j) => value + (palette[i + 1][j] - value) * (progress - i));
-		x += (px - x) * 0.08;
-		y += (py - y) * 0.08;
+		const follow = 1 - Math.exp(-2.5 * dt);
+		x += (px - x) * follow;
+		y += (py - y) * follow;
 		if (motion.matches) angle = 0;
 		if (Math.abs(progress - 3) < 1) {
 			if (!motion.matches) angle += dt * 0.19;
@@ -267,7 +291,7 @@ export async function animate(
 			steps.forEach((el, i) => el.classList.toggle('active', step === i));
 			lastStep = step;
 		}
-		draw!(progress, motion.matches ? 0 : now / 1000, x, y, scale, tint, hubs, job);
+		draw!(progress, motion.matches ? 0 : now / 1000, x, y, scale, tint, hubs, job, detail);
 		canvas.classList.add('ready');
 	}
 	canvas.addEventListener('webglcontextlost', () => {

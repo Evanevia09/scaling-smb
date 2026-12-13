@@ -4,6 +4,7 @@ import { logoMasks, workflowMasks } from './symbols';
 // Reuse the same indices so the vertex shader can move each particle between scenes.
 export const COUNT = 96000;
 export const DUST = 3600;
+export const FILAMENT_END = 15000;
 const tau = Math.PI * 2;
 
 function randomSequence() {
@@ -242,7 +243,7 @@ export function makeClouds(portrait: Int16Array) {
 		head[k + 3] = (portrait[k + 3] / 6000) * (1 + 0.82 * spread);
 
 		// Arcing filaments carry loose sparks away from the temple.
-		if (i >= DUST && i < 15000) {
+		if (i >= DUST && i < FILAMENT_END) {
 			const strand = i % 37,
 				l = random(),
 				origin = strand * 0.151 - 2.52;
