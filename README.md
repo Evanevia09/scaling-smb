@@ -4,7 +4,7 @@ Evan is a forward deployed engineer who builds AI agent infrastructure and autom
 
 ## Homepage
 
-- `src/pages/index.astro` contains the six scenes, scroll behavior and responsive layout. The header has a home link and a single **Talk to AI** button.
+- `src/content/story.ts` sets the order of the five scenes. `src/pages/index.astro` contains the copy and responsive layout, and `src/scripts/story-scroll.ts` handles scrolling. The header has a home link and a single **Talk to AI** button.
 - `src/scripts/constellations.ts` and `src/scripts/particles.ts` create and animate 96,000 WebGL points. The portrait data, fallback images and [credits for the mesh and agent logos](public/particles/credits.txt) live in `public/particles/`. Reduced motion skips the animated transitions.
 - `src/components/Agent.astro` asks one question at a time. Edit the three prompts and local workflow suggestions in `src/lib/inquiry.ts`. The orbiting platform logos are informational. The contact destinations are in `src/content/site.ts`.
 - Existing articles remain available at `/blog/`. Links to `/#contact` and `/#book` open the conversation. The former service pages redirect to the homepage.

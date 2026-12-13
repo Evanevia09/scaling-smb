@@ -1,3 +1,4 @@
+import { story } from '../content/story';
 import { logoMasks, workflowMasks } from './symbols';
 
 // Each point carries its xyz position in stage space and a relative light intensity.
@@ -87,34 +88,6 @@ function architecture(points: Float32Array, k: number, random: () => number) {
 	points[k + 1] = y / 0.89;
 	points[k + 2] = z / 0.89;
 	points[k + 3] = light;
-}
-
-// Neighbouring points on a Fibonacci sphere form a connected map of the
-// sources of information a business uses every day.
-function network() {
-	const nodes = Array.from({ length: 118 }, (_, i) => {
-		const y = 1 - (i + 0.5) / 59;
-		const r = Math.sqrt(1 - y * y);
-		return [r * Math.cos(2.4 * i), y, r * Math.sin(2.4 * i)];
-	});
-	const edges: number[][][] = [];
-	for (const [i, a] of nodes.entries()) {
-		for (const b of nodes.slice(i + 1)) {
-			if (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.51) edges.push([a, b]);
-		}
-	}
-	return (out: Float32Array, k: number, random: () => number) => {
-		const [a, b] = edges[Math.floor(random() * edges.length)];
-		const part = random();
-		const t = part < 0.34 ? 0 : random();
-		const z = a[2] + t * (b[2] - a[2]);
-		const jitter = part < 0.34 ? 0.11 * random() : 0.025;
-		const radius = part > 0.85 ? 2.44 + random() * 0.27 : 2.48;
-		for (let j = 0; j < 3; j++) {
-			out[k + j] = (a[j] + t * (b[j] - a[j])) * radius + jitter * (random() - 0.5);
-		}
-		out[k + 3] = (part < 0.34 ? 0.48 : part > 0.85 ? 0.1 : 0.29) * (0.7 + 0.53 * z);
-	};
 }
 
 type Mask = ReturnType<typeof logoMasks>[number];
@@ -213,13 +186,12 @@ function brandCloud(seeds: Float32Array) {
 
 export function makeClouds(portrait: Int16Array) {
 	const random = randomSequence();
-	const clouds = Array.from({ length: 5 }, () => new Float32Array(COUNT * 4));
+	const clouds = Array.from({ length: 4 }, () => new Float32Array(COUNT * 4));
 	const seeds = new Float32Array(COUNT * 4);
-	const [head, records, layers, logos, workflow] = clouds;
+	const [head, layers, logos, workflow] = clouds;
 	const meta = new Float32Array(COUNT * 4);
 	const marks = logoMasks(),
 		icons = workflowMasks();
-	const connections = network();
 	for (let i = 0; i < COUNT; i++) {
 		const k = i * 4;
 		const u = random(),
@@ -254,7 +226,6 @@ export function makeClouds(portrait: Int16Array) {
 			head[k + 3] = (0.05 + 0.49 * l) * Math.sin(l * Math.PI) * (0.65 + Math.cos(strand) * 0.32);
 		}
 
-		connections(records, k, random);
 		architecture(layers, k, random);
 		meta[k] = i % 5;
 		orbit(logos, k, random, marks[i % 5]);
@@ -282,6 +253,6 @@ export function makeClouds(portrait: Int16Array) {
 	}
 	const brand = brandCloud(seeds);
 	brand.set(workflow.subarray(0, DUST * 4));
-	clouds.push(brand);
-	return { clouds, seeds, meta };
+	const shapes = { portrait: head, agents: logos, layers, workflow, brand };
+	return { clouds: story.map(({ id }) => shapes[id]), seeds, meta };
 }

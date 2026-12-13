@@ -1,5 +1,8 @@
+import { sceneIndex, story } from '../content/story';
 import { COUNT, DUST, FILAMENT_END, makeClouds } from './constellations';
 
+const agentsAt = sceneIndex('agents');
+const workflowAt = sceneIndex('workflow');
 const vertex = `
 precision highp float;
 attribute vec4 source, target, seed, meta;
@@ -28,15 +31,14 @@ void main() {
 	float t=smoothstep(.04+.22*seed.x,.78+.22*seed.y,phase);
 	float arc=4.*t*(1.-t);
 	vec4 particle=mix(route(source),route(target),t);
-	float network=1.-smoothstep(0.,1.,abs(chapter-1.));
-	float architecture=1.-smoothstep(0.,.95,abs(chapter-2.));
-	float logos=1.-smoothstep(0.,1.,abs(chapter-3.));
-	float workflow=1.-smoothstep(0.,1.,abs(chapter-4.));
+	float architecture=1.-smoothstep(0.,.95,abs(chapter-${sceneIndex('layers')}.));
+	float logos=1.-smoothstep(0.,1.,abs(chapter-${agentsAt}.));
+	float workflow=1.-smoothstep(0.,1.,abs(chapter-${workflowAt}.));
 	bool mark=meta.x>=0. && meta.x<4.;
 	vec2 hub=hubs[int(clamp(meta.x,0.,3.))];
 	vec3 p=particle.xyz;
 
-	float angle=turn+pointer.x*.085+.025*sin(time*.47)+network*.55*sin(time*.24);
+	float angle=turn+pointer.x*.085+.025*sin(time*.47);
 	// Rotate the tracer particles along the orbit. Marks float upright.
 	if (meta.x==4.) {
 		float theta=logos*.55*sin(time*.85);
@@ -226,14 +228,6 @@ export async function animate(
 	const data = makeClouds(packed);
 	const draw = renderer(canvas, data);
 	if (!draw) return;
-	const palette = [
-		[1, 0.236, 0.053],
-		[1, 0.55, 0.12],
-		[0.095, 0.51, 1],
-		[0.59, 0.23, 1],
-		[0.05, 0.87, 0.65],
-		[1, 0.24, 0.037],
-	];
 	let x = 0,
 		y = 0,
 		px = 0,
@@ -273,16 +267,18 @@ export async function animate(
 		const dt = Math.min(0.1, frameMs / 1000);
 		lastTime = now;
 		const i = Math.min(data.clouds.length - 2, Math.floor(progress));
-		const tint = palette[i].map((value, j) => value + (palette[i + 1][j] - value) * (progress - i));
+		const tint = story[i].tint.map(
+			(value, j) => value + (story[i + 1].tint[j] - value) * (progress - i),
+		);
 		const follow = 1 - Math.exp(-2.5 * dt);
 		x += (px - x) * follow;
 		y += (py - y) * follow;
 		if (motion.matches) angle = 0;
-		if (Math.abs(progress - 3) < 1) {
+		if (Math.abs(progress - agentsAt) < 1) {
 			if (!motion.matches) angle += dt * 0.19;
 			placeAgents();
 		}
-		const showingWorkflow = Math.abs(progress - 4) < 0.05;
+		const showingWorkflow = Math.abs(progress - workflowAt) < 0.05;
 		if (!showingWorkflow || motion.matches) elapsed = 0;
 		else elapsed += dt;
 		const job = motion.matches ? -1 : (elapsed / 1.55) % 4;

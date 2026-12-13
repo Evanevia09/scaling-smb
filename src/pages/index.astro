@@ -3,11 +3,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import JsonLd from '../components/seo/JsonLd.astro';
 import Header from '../components/Header.astro';
 import { seo } from '../content/site';
+import { story } from '../content/story';
 import { organizationJsonLd, professionalServiceJsonLd, webSiteJsonLd } from '../lib/seo';
 
 const platforms = ['ChatGPT', 'Grok Bot', 'DeepSeek Harness', 'Hermes Agent'];
-const chapters = [
-	{
+const content = {
+	portrait: {
 		label: 'The AGI era is here',
 		first: 'Still running',
 		second: 'your business',
@@ -15,31 +16,23 @@ const chapters = [
 		copy: 'We help businesses put AI agents to work by connecting the knowledge, data and tools they need to run daily operations.',
 		color: '#ff6427',
 	},
-	{
-		label: 'Your business data',
-		first: 'Bring your',
-		second: 'data',
-		accent: 'together.',
-		copy: 'We connect your existing apps and databases. For work you track by hand, we build simple apps that save each update to one shared database.',
-		color: '#ffc16a',
-	},
-	{
-		label: 'Access and permissions',
-		first: 'Give AI access',
-		second: 'to your',
-		accent: 'data.',
-		copy: 'We build APIs and MCP servers so your AI agent can find the latest information in your systems. You decide which records it can read and update.',
-		color: '#59b6ff',
-	},
-	{
-		label: 'Supported platforms',
-		first: 'Connect your',
-		second: 'AI',
-		accent: 'agent.',
-		copy: 'The connections we build work with ChatGPT, Grok Bot, Hermes Agent and DeepSeek Harness.',
+	agents: {
+		label: 'What we do',
+		first: 'We deploy',
+		second: 'AI agents',
+		accent: 'in your business.',
+		copy: 'We match the right agent to the work your team does every day, from updating records to following up with customers.',
 		color: '#bc91ff',
 	},
-	{
+	layers: {
+		label: 'How it works',
+		first: 'We build the',
+		second: 'infrastructure',
+		accent: 'for your AI agents.',
+		copy: 'We connect your agents to your business data and tools. You decide what they can read, change or send.',
+		color: '#59b6ff',
+	},
+	workflow: {
 		label: 'Connected tools',
 		first: 'Put your agent',
 		second: 'to',
@@ -47,7 +40,7 @@ const chapters = [
 		copy: 'We connect your agent to your tools and teach it how your team works. It can then read a request, check the facts and send a reply on its own.',
 		color: '#53e6c6',
 	},
-	{
+	brand: {
 		label: 'Get started',
 		first: 'Ready',
 		second: 'to',
@@ -55,7 +48,8 @@ const chapters = [
 		copy: 'Open “Talk to AI” and tell us what slows your team down. We’ll suggest one task an agent could take off your hands.',
 		color: '#ff6427',
 	},
-];
+};
+const chapters = story.map(({ id }) => ({ id, ...content[id] }));
 ---
 
 <BaseLayout title={seo.title} description={seo.description}>
@@ -73,9 +67,9 @@ const chapters = [
 				<canvas aria-hidden="true"></canvas>
 				<img class="poster" src="/particles/scene-0.webp" width="1073" height="1150" alt="" />
 				<div class="layers" aria-hidden="true">
-					<span>Your AI agent</span>
-					<span>APIs &amp; MCP servers</span>
-					<span>Your apps &amp; data</span>
+					<span>Your AI Agents</span>
+					<span>Permissions &amp; Capabilities</span>
+					<span>Your Business Context and Data</span>
 				</div>
 				<div class="workflow" aria-hidden="true">
 					<span>Request received</span>
@@ -88,8 +82,8 @@ const chapters = [
 				</div>
 			</div>
 			<div class="copy">
-				{chapters.map(({ label, first, second, accent, copy, color }, index) => {
-					const Title = index === 0 ? 'h1' : 'h2';
+				{chapters.map(({ id, label, first, second, accent, copy, color }) => {
+					const Title = id === 'portrait' ? 'h1' : 'h2';
 					return (
 						<section style={`--light:${color}`}>
 							<div class="label">{label}</div>
@@ -97,20 +91,39 @@ const chapters = [
 								{first}
 								<br />
 								{second}
-								{' '}{index === 0 && <br />}
+								{' '}{['portrait', 'agents', 'layers'].includes(id) && <br />}
 								<em>{accent}</em>
 							</Title>
 							<p>{copy}</p>
+							{id === 'agents' && (
+								<span class="platform-list">Supported platforms include {platforms.join(', ')}.</span>
+							)}
 						</section>
 					);
 				})}
 			</div>
-			<div class="lower">
-				<button type="button" id="explore">
+			<div class="rail">
+				<div
+					class="progress"
+					role="progressbar"
+					aria-label="Story progress"
+					aria-valuemin="1"
+					aria-valuemax={chapters.length}
+					aria-valuenow="1"
+				>
+					<span id="number">01</span>
+					<div class="track">
+						{chapters.map(() => (
+							<i></i>
+						))}
+					</div>
+					<span>{String(chapters.length).padStart(2, '0')}</span>
+				</div>
+				<button type="button" id="explore" aria-label="Scroll to explore">
 					<span class="circle">
 						<svg
-							width="19"
-							height="19"
+							width="15"
+							height="15"
 							viewBox="0 0 24 24"
 							fill="none"
 							stroke="currentColor"
@@ -124,26 +137,19 @@ const chapters = [
 					</span>
 					<span class="hint">Scroll to explore</span>
 				</button>
-				<div class="progress" aria-hidden="true">
-					<span id="number">01</span>
-					<div class="track">
-						{chapters.map(() => (
-							<i></i>
-						))}
-					</div>
-					<span>{String(chapters.length).padStart(2, '0')}</span>
-				</div>
 			</div>
 		</div>
 	</main>
 </BaseLayout>
 
 <script>
+	import { story, sceneIndex } from '../content/story';
 	import { animate } from '../scripts/particles';
 	import { initStoryScroll } from '../scripts/story-scroll';
 	const stage = document.querySelector<HTMLElement>('.stage')!;
 	const scenes = [...stage.querySelectorAll<HTMLElement>('section')];
-	const markers = stage.querySelectorAll('.track i');
+	const progress = stage.querySelector('.progress')!;
+	const markers = progress.querySelectorAll('.track i');
 	const layers = stage.querySelector<HTMLElement>('.layers')!;
 	const platforms = stage.querySelector<HTMLElement>('.agents')!;
 	const workflow = stage.querySelector<HTMLElement>('.workflow')!;
@@ -151,6 +157,11 @@ const chapters = [
 	const hint = document.querySelector<HTMLButtonElement>('#explore')!;
 	const number = document.querySelector('#number')!;
 	const last = scenes.length - 1;
+	const overlays = [
+		[platforms, sceneIndex('agents')],
+		[layers, sceneIndex('layers')],
+		[workflow, sceneIndex('workflow')],
+	] as const;
 	let current = -1,
 		position = 0;
 	const poster = stage.querySelector<HTMLImageElement>('.poster')!;
@@ -158,9 +169,10 @@ const chapters = [
 		const index = Math.round(amount);
 		if (index !== current) {
 			current = index;
-			poster.src = '/particles/scene-' + index + '.webp';
+			poster.src = '/particles/scene-' + story[index].poster + '.webp';
 			stage.style.setProperty('--tone', scenes[index].style.getPropertyValue('--light'));
-			number.textContent = '0' + (index + 1);
+			number.textContent = String(index + 1).padStart(2, '0');
+			progress.setAttribute('aria-valuenow', String(index + 1));
 			markers.forEach((marker, i) => marker.classList.toggle('active', i === index));
 			scenes.forEach((scene, i) => { scene.inert = index !== i; });
 			hint.hidden = index === last;
@@ -168,11 +180,10 @@ const chapters = [
 		}
 		position = reduced.matches ? index : amount;
 		poster.style.opacity = String(1 - Math.abs(position - index) * 2);
-		// Bring in the labels only once the particles have formed the three layers.
-		layers.style.opacity = String(Math.max(0, 1 - Math.abs(2 - position) * 4));
-		workflow.style.opacity = String(Math.max(0, 1 - Math.abs(4 - position) * 4));
-		const logoOpacity = Math.max(0, 1 - Math.abs(3 - position) * 4);
-		platforms.style.opacity = String(logoOpacity);
+		// Fade each set of labels in as its particles come together.
+		for (const [overlay, at] of overlays) {
+			overlay.style.opacity = String(Math.max(0, 1 - Math.abs(at - position) * 4));
+		}
 		scenes.forEach((scene, i) => {
 			const delta = i - position;
 			const opacity = Math.max(0, 1 - Math.abs(delta) * 2);
@@ -292,6 +303,14 @@ const chapters = [
 	section:not(:first-child) {
 		opacity: 0;
 	}
+	.platform-list {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
 	.label {
 		display: flex;
 		align-items: center;
@@ -375,66 +394,89 @@ const chapters = [
 		text-shadow: 0 1px 5px black;
 		white-space: nowrap;
 	}
-	.lower {
+	.rail {
 		position: absolute;
-		inset: auto 6.25% 6%;
+		inset: 0 auto 0 max(22px, 3.125vw);
+		width: 44px;
+		transform: translateX(-50%);
+		pointer-events: none;
+	}
+	.progress,
+	.track {
 		display: flex;
-		justify-content: space-between;
+		flex-direction: column;
 		align-items: center;
 	}
+	.progress {
+		position: absolute;
+		top: 50%;
+		width: 100%;
+		transform: translateY(-50%);
+		gap: clamp(9px, 1.6svh, 17px);
+		font: 500 clamp(11px, 0.86vw, 14px)/1 var(--font-sans);
+		font-variant-numeric: tabular-nums;
+	}
+	.progress span:last-child {
+		color: #979696;
+	}
+	.track {
+		gap: 5px;
+	}
+	.track i {
+		width: 2px;
+		height: clamp(12px, 3.35svh, 44px);
+		background: #ffffff36;
+		transition: background 0.25s;
+	}
+	.track i.active {
+		background: var(--tone);
+	}
 	#explore {
+		position: absolute;
+		bottom: 6%;
+		width: 100%;
+		min-height: 44px;
 		display: flex;
+		flex-direction: column-reverse;
 		align-items: center;
-		gap: 15px;
+		justify-content: center;
+		gap: 12px;
 		cursor: pointer;
+		pointer-events: auto;
 		background: none;
-		color: #c8c7c5;
+		color: #b6b4b2;
 		border: none;
 		padding: 0;
-		font: 460 clamp(13px, 1vw, 18px) var(--font-sans);
-		letter-spacing: -0.01em;
+		font: 450 clamp(11px, 0.8vw, 13px)/1.2 var(--font-sans);
+		letter-spacing: 0.04em;
+		white-space: nowrap;
+	}
+	.hint {
+		writing-mode: vertical-rl;
 	}
 	.circle {
 		display: grid;
 		place-items: center;
-		width: 44px;
-		height: 44px;
+		width: 30px;
+		height: 30px;
 		border: 1px solid #ffffff4d;
 		border-radius: 50%;
 		transition: 0.25s;
 	}
 	#explore[hidden] {
-		visibility: hidden;
+		display: none;
 	}
 	#explore:hover .circle {
 		color: #fff;
 		background: #ffffff22;
 		border-color: #fff;
 	}
-	.progress,
-	.track {
-		display: flex;
-		align-items: center;
-	}
-	.progress {
-		gap: 18px;
-		font: 500 13px var(--font-sans);
-		font-variant-numeric: tabular-nums;
-	}
-	.progress span:last-child {
-		color: #8b8886;
-	}
-	.track {
-		gap: 6px;
-	}
-	i {
-		width: clamp(25px, 3vw, 64px);
-		height: 2px;
-		background: #ffffff36;
-		transition: background 0.25s;
-	}
-	i.active {
-		background: var(--tone);
+	@media (max-aspect-ratio: 11/10), (max-height: 540px) {
+		.hint {
+			position: absolute;
+			left: calc(100% + 2px);
+			writing-mode: horizontal-tb;
+		}
 	}
 	@media (max-aspect-ratio: 11/10) {
 		.stage {
@@ -470,9 +512,9 @@ const chapters = [
 			gap: 10px;
 		}
 		.visual {
-			inset: auto auto 3% 0;
+			inset: auto 0 3% auto;
 			height: 57%;
-			width: 100%;
+			width: 94%;
 			mask-image: linear-gradient(transparent, black 13%, black 85%, transparent);
 		}
 		.workflow span {
@@ -483,16 +525,28 @@ const chapters = [
 			right: 4vw;
 			font-size: clamp(12px, 2.5vw, 16px);
 		}
-		.lower {
-			bottom: 3%;
+		.rail {
+			left: max(19px, 6vw);
 		}
-		.track { gap: 4px; }
 		.progress {
-			gap: 10px;
-			font-size: 12px;
+			top: 68.5%;
+			gap: 9px;
+			font-size: 11px;
 		}
-		i {
-			width: 2vw;
+		.track {
+			gap: 4px;
+		}
+		.track i {
+			height: clamp(12px, 2.15svh, 26px);
+		}
+		#explore {
+			bottom: 1.6%;
+			font-size: 11px;
+			letter-spacing: 0;
+		}
+		.circle {
+			width: 27px;
+			height: 27px;
 		}
 	}
 	@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 11/10) {
@@ -520,14 +574,24 @@ const chapters = [
 			height: 51%;
 			bottom: 4.5%;
 		}
-		.circle {
-			width: 36px;
-			height: 36px;
+		.progress {
+			top: 70%;
+		}
+	}
+	@media (min-aspect-ratio: 11/10) and (max-height: 400px) {
+		.layers span {
+			right: 8vw;
+			font-size: 11px;
+			line-height: 1.25;
+		}
+		.layers span:last-child {
+			--level: 1.9;
 		}
 	}
 	@media (min-aspect-ratio: 11/10) and (max-height: 540px) {
 		.copy {
 			margin-top: 2vh;
+			margin-left: max(44px, 6.25vw);
 		}
 		h1,
 		h2 {
@@ -538,15 +602,50 @@ const chapters = [
 			font-size: clamp(13px, 3.5svh, 16px);
 			line-height: 1.4;
 		}
-		.lower {
-			bottom: 3%;
+		.track i {
+			height: 3svh;
+		}
+		#explore {
+			bottom: 2%;
 		}
 		.circle {
-			width: 32px;
-			height: 32px;
+			width: 26px;
+			height: 26px;
 		}
 		.label {
 			font-size: 10px;
+		}
+	}
+	/* Keep one thumb-accessible action on phones, including in landscape. */
+	@media (max-width: 768px), (max-width: 960px) and (max-height: 540px) {
+		:global(html) {
+			--contact-height: clamp(44px, 6svh, 50px);
+			--contact-bottom: calc(clamp(14px, 2.25svh, 20px) + env(safe-area-inset-bottom, 0px));
+		}
+		:global(.home #contact) {
+			position: fixed;
+			right: calc(clamp(18px, 6vw, 26px) + env(safe-area-inset-right, 0px));
+			bottom: var(--contact-bottom);
+			min-height: var(--contact-height);
+			padding-inline: 1.4em;
+			font-size: 14px;
+			gap: 0.8em;
+			box-shadow: 0 4px 24px #0006;
+			transition-property: background-color, color;
+		}
+		.rail {
+			display: none;
+		}
+		.visual {
+			top: 0;
+			bottom: calc(var(--contact-height) + var(--contact-bottom) - 12px);
+			height: auto;
+		}
+	}
+	@media (max-width: 768px) and (max-aspect-ratio: 11/10) {
+		.visual {
+			top: 43%;
+			width: 100%;
 		}
 	}
 </style>
